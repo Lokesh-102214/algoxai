@@ -98,12 +98,12 @@ const AuthPage: React.FC = () => {
         Back to Home
       </Link>
 
-      <Card className="w-full max-w-md border-border/60 bg-card/90 shadow-xl">
+      <Card className="w-full max-w-md border-border/60 bg-card/90">
         <CardHeader className="text-center pb-4">
           <div className="w-12 h-12 bg-primary/10 text-primary rounded-xl flex items-center justify-center mx-auto mb-3 border border-primary/20">
             <Trophy className="w-6 h-6" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">AlgoXAI</CardTitle>
+          <h1 className="text-3xl font-medium tracking-tight">Welcome to the lab.</h1>
           <CardDescription className="text-sm">
             AI-native learning platform for algorithms & competitive programming
           </CardDescription>
@@ -117,7 +117,7 @@ const AuthPage: React.FC = () => {
             </TabsList>
 
             {!isConfigured && (
-              <Alert className="mb-4 py-2.5 border-amber-500/30 bg-amber-500/10 text-amber-200">
+              <Alert className="mb-4 py-2.5 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200">
                 <AlertCircle className="w-4 h-4 text-amber-400" />
                 <AlertDescription className="text-xs">
                   Supabase backend is currently running in offline demo mode. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in your deployment environment settings to enable live cloud authentication.

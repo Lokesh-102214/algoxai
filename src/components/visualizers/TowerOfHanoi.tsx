@@ -225,13 +225,13 @@ const TowerOfHanoi = () => {
       </div>
 
       {/* Towers Visualization */}
-      <div className="border rounded-lg p-8 bg-muted/20 min-h-96">
-        <div className="flex justify-center items-end space-x-16 h-80">
+      <div className="border rounded-xl p-3 sm:p-8 bg-muted/20 min-h-96">
+        <div className="grid grid-cols-3 gap-2 sm:gap-8 items-end h-80">
           {towers.map((tower, towerIndex) => (
-            <div key={towerIndex} className="flex flex-col items-center">
+            <div key={towerIndex} className="flex min-w-0 flex-col items-center">
               {/* Tower label */}
               <div className="mb-4">
-                <h3 className="text-lg font-semibold">
+                <h3 className="text-xs sm:text-lg font-medium">
                   {towerIndex === 0 ? 'Source' : towerIndex === 1 ? 'Auxiliary' : 'Destination'}
                 </h3>
                 <div className="text-sm text-muted-foreground">
@@ -240,21 +240,21 @@ const TowerOfHanoi = () => {
               </div>
               
               {/* Tower structure */}
-              <div className="relative flex flex-col-reverse items-center">
+              <div className="relative w-full flex flex-col-reverse items-center">
                 {/* Base */}
-                <div className="w-60 h-4 bg-gray-600 rounded-sm mb-2"></div>
+                <div className="w-full max-w-60 h-4 bg-muted-foreground/50 rounded-sm mb-2"></div>
                 
                 {/* Rod */}
-                <div className="absolute bottom-6 w-2 bg-gray-700 rounded-sm" style={{ height: '250px' }}></div>
+                <div className="absolute bottom-6 w-2 bg-muted-foreground/30 rounded-sm" style={{ height: '250px' }}></div>
                 
                 {/* Disks */}
-                <div className="flex flex-col-reverse items-center space-y-reverse space-y-1 mb-6">
+                <div className="w-full flex flex-col-reverse items-center space-y-reverse space-y-1 mb-6">
                   {tower.map((disk, diskIndex) => (
                     <div
                       key={disk.id}
-                      className={`h-6 rounded-sm ${getDiskColor(disk.size)} border-2 border-gray-700 flex items-center justify-center text-white text-sm font-bold transition-all duration-300`}
+                      className={`h-6 rounded-sm ${getDiskColor(disk.size)} border-2 border-border flex items-center justify-center text-white text-sm font-bold transition-all duration-300`}
                       style={{ 
-                        width: `${getDiskWidth(disk.size)}px`,
+                        width: `min(${getDiskWidth(disk.size)}px, ${45 + disk.size * 7}%)`,
                         zIndex: diskIndex + 1
                       }}
                     >
@@ -282,7 +282,7 @@ const TowerOfHanoi = () => {
             </div>
             <div className="text-right">
               <div className="text-sm text-muted-foreground">Progress</div>
-              <div className="text-lg font-semibold">
+              <div className="text-xs sm:text-lg font-medium">
                 {Math.round((currentMoveIndex / solution.length) * 100)}%
               </div>
             </div>

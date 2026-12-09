@@ -1,47 +1,92 @@
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Header from "./components/Header";
+import Footer from "./components/Footer";
+import { ThemeProvider } from "next-themes";
 
 // Public Marketing & Core Pages
 import HomePage from "./pages/HomePage";
-import ProductPage from "./pages/ProductPage";
-import HowItWorksPage from "./pages/HowItWorksPage";
-import AboutPage from "./pages/AboutPage";
-import ContactPage from "./pages/ContactPage";
-import PrivacyPage from "./pages/PrivacyPage";
-import TermsPage from "./pages/TermsPage";
-import AuthPage from "./pages/AuthPage";
+const ProductPage = lazy(() => import("./pages/ProductPage"));
+const HowItWorksPage = lazy(() => import("./pages/HowItWorksPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const AuthPage = lazy(() => import("./pages/AuthPage"));
 
 // Learning & Interactive Tool Pages
-import AlgorithmPage from "./pages/AlgorithmPage";
-import VisualizationPage from "./pages/VisualizationPage";
-import LearningHubPage from "./pages/LearningHubPage";
-import PracticePage from "./pages/PracticePage";
-import AIDashboardPage from "./pages/AIDashboardPage";
-import ProductivityPage from "./pages/ProductivityPage";
-import CalendarPage from "./pages/CalendarPage";
-import CommunityPage from "./pages/CommunityPage";
-import ProfilePage from "./pages/ProfilePage";
-import NotFound from "./pages/NotFound";
+const AlgorithmPage = lazy(() => import("./pages/AlgorithmPage"));
+const VisualizationPage = lazy(() => import("./pages/VisualizationPage"));
+const LearningHubPage = lazy(() => import("./pages/LearningHubPage"));
+const PracticePage = lazy(() => import("./pages/PracticePage"));
+const AIDashboardPage = lazy(() => import("./pages/AIDashboardPage"));
+const ProductivityPage = lazy(() => import("./pages/ProductivityPage"));
+const CalendarPage = lazy(() => import("./pages/CalendarPage"));
+const CommunityPage = lazy(() => import("./pages/CommunityPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+
+function RouteScroll() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname, hash]);
+  return null;
+}
+
+function AppLayout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const isChat = pathname === "/ai";
+  return (
+    <div
+      className={`min-h-screen bg-background text-foreground flex flex-col ${isChat ? "chat-shell" : ""}`}
+    >
+      <RouteScroll />
+      <Header />
+      <main
+        id="main-content"
+        className={`site-main flex-1 ${isChat ? "chat-main" : ""}`}
+      >
+        <ErrorBoundary key={pathname}>{children}</ErrorBoundary>
+      </main>
+      {!isChat && <Footer />}
+    </div>
+  );
+}
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner position="top-right" richColors />
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
-          <div className="min-h-screen bg-background text-foreground flex flex-col justify-between">
-            <Header />
-            <main className="pt-16 flex-1">
-              <ErrorBoundary>
+  <ThemeProvider
+    attribute="class"
+    defaultTheme="system"
+    enableSystem
+    storageKey="algoxai-theme"
+    disableTransitionOnChange
+  >
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner position="top-right" richColors />
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
+            <AppLayout>
+              <Suspense
+                fallback={
+                  <div
+                    className="page-width py-24 text-muted-foreground"
+                    role="status"
+                  >
+                    Opening the lab...
+                  </div>
+                }
+              >
                 <Routes>
                   {/* Public Pages */}
                   <Route path="/" element={<HomePage />} />
@@ -55,7 +100,10 @@ const App = () => (
 
                   {/* Core Platform Modules */}
                   <Route path="/algorithm/:topic" element={<AlgorithmPage />} />
-                  <Route path="/visualizations" element={<VisualizationPage />} />
+                  <Route
+                    path="/visualizations"
+                    element={<VisualizationPage />}
+                  />
                   <Route path="/learning-hub" element={<LearningHubPage />} />
                   <Route path="/practice" element={<PracticePage />} />
                   <Route path="/ai" element={<AIDashboardPage />} />
@@ -67,26 +115,13 @@ const App = () => (
                   {/* 404 */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
-              </ErrorBoundary>
-            </main>
-
-            {/* Footer */}
-            <footer className="border-t border-border/40 py-8 bg-card/40 mt-16 text-xs text-muted-foreground">
-              <div className="container mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p>© {new Date().getFullYear()} AlgoXAI. AI-native algorithm education.</p>
-                <div className="flex items-center space-x-6">
-                  <a href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</a>
-                  <a href="/terms" className="hover:text-foreground transition-colors">Terms of Service</a>
-                  <a href="/about" className="hover:text-foreground transition-colors">About Us</a>
-                  <a href="/contact" className="hover:text-foreground transition-colors">Contact</a>
-                </div>
-              </div>
-            </footer>
-          </div>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
+              </Suspense>
+            </AppLayout>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  </ThemeProvider>
 );
 
 export default App;

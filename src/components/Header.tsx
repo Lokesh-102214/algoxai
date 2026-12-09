@@ -1,5 +1,9 @@
-import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+﻿import { useState } from "react";
+import BrandMark from "./BrandMark";
+import { Link, NavLink } from "react-router-dom";
+import { useTheme } from "next-themes";
+import { ArrowUpRight, LogOut, Menu, Moon, Sun, User } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -8,188 +12,136 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useAuth } from "@/hooks/useAuth";
-import {
-  Bot,
-  User,
-  Calendar,
-  Play,
-  Home,
-  Code2,
-  GraduationCap,
-  Wrench,
-  Menu,
-  LogIn,
-  LogOut,
-  Info,
-  Sparkles,
-} from "lucide-react";
 
-const Header: React.FC = () => {
-  const logoSrc = `${import.meta.env.BASE_URL}algoxai-logo.svg`;
-  const location = useLocation();
-  const { user, signOut } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const isActive = (path: string) => location.pathname === path;
-
-  const navItems = [
-    { path: "/", label: "Home", icon: Home },
-    { path: "/product", label: "Product", icon: Sparkles },
-    { path: "/learning-hub", label: "Learn", icon: GraduationCap },
-    { path: "/practice", label: "Practice", icon: Code2 },
-    { path: "/visualizations", label: "Visualize", icon: Play },
-    { path: "/ai", label: "AI Tutor", icon: Bot },
-    { path: "/productivity", label: "Productivity", icon: Wrench },
-    { path: "/calendar", label: "Contests", icon: Calendar },
-    { path: "/about", label: "About", icon: Info },
-  ];
-
+export function Brand() {
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border/50">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Brand Logo */}
-        <Link to="/" className="flex items-center space-x-2.5 group">
-          <img
-            src={logoSrc}
-            alt="AlgoXAI"
-            className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105"
-          />
-          <span className="text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
-            AlgoXAI
-          </span>
-        </Link>
+    <Link to="/" className="brand" aria-label="AlgoXAI home">
+      <BrandMark />
+      <span>
+        AlgoXAI<span className="brand-period">.</span>
+      </span>
+    </Link>
+  );
+}
+const navItems = [
+  { path: "/", label: "Overview" },
+  { path: "/visualizations", label: "Explore" },
+  { path: "/learning-hub", label: "Learn" },
+  { path: "/practice", label: "Practice" },
+  { path: "/ai", label: "AI Tutor" },
+];
+const moreItems = [
+  { path: "/product", label: "Platform" },
+  { path: "/productivity", label: "Productivity" },
+  { path: "/calendar", label: "Contests" },
+  { path: "/community", label: "Community" },
+  { path: "/how-it-works", label: "How it works" },
+  { path: "/about", label: "About" },
+];
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center space-x-1">
-          {navItems.map(({ path, label, icon: Icon }) => (
-            <Link key={path} to={path}>
-              <Button
-                variant={isActive(path) ? "secondary" : "ghost"}
-                size="sm"
-                className={`text-xs font-medium px-3 h-8 gap-1.5 ${
-                  isActive(path)
-                    ? "bg-primary/10 text-primary hover:bg-primary/15 font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{label}</span>
-              </Button>
-            </Link>
+export default function Header() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const { user, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="site-header">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
+      <div className="header-inner">
+        <Brand />
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <NavLink
+              end={item.path === "/"}
+              key={item.path}
+              to={item.path}
+              className={({ isActive }) =>
+                `nav-pill ${isActive ? "is-active" : ""}`
+              }
+            >
+              {item.label}
+            </NavLink>
           ))}
         </nav>
-
-        {/* Auth / Action Area */}
-        <div className="flex items-center space-x-2">
-          {user ? (
-            <div className="flex items-center space-x-2">
-              <Link to="/profile">
-                <Button
-                  variant={isActive("/profile") ? "secondary" : "ghost"}
-                  size="sm"
-                  className="h-9 gap-1.5 text-xs"
-                >
-                  <User className="w-4 h-4 text-primary" />
-                  <span className="hidden sm:inline font-mono truncate max-w-[120px]">
-                    {user.email?.split("@")[0]}
-                  </span>
-                </Button>
-              </Link>
+        <div className="header-actions">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="theme-toggle"
+            onClick={() =>
+              setTheme(resolvedTheme === "dark" ? "light" : "dark")
+            }
+            aria-label={`Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`}
+          >
+            <Sun className="hidden dark:block" />
+            <Moon className="dark:hidden" />
+          </Button>
+          <span className="header-divider" />
+          <Button asChild variant="ghost" className="sign-in">
+            <Link to={user ? "/profile" : "/auth"}>
+              {user ? (
+                <>
+                  <User />
+                  My account
+                </>
+              ) : (
+                <>
+                  Sign in
+                  <ArrowUpRight />
+                </>
+              )}
+            </Link>
+          </Button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
               <Button
                 variant="ghost"
-                size="sm"
-                onClick={() => signOut()}
-                className="h-9 px-2 text-muted-foreground hover:text-destructive"
-                title="Sign Out"
+                size="icon"
+                aria-label="Open navigation menu"
+                className="menu-toggle"
               >
-                <LogOut className="w-4 h-4" />
+                <Menu />
               </Button>
-            </div>
-          ) : (
-            <Link to="/auth">
-              <Button size="sm" className="h-9 gap-1.5 text-xs font-semibold px-4">
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In</span>
-              </Button>
-            </Link>
-          )}
-
-          {/* Mobile Menu Trigger */}
-          <div className="lg:hidden">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="sm" className="h-9 w-9 p-0">
-                  <Menu className="w-5 h-5 text-foreground" />
-                  <span className="sr-only">Toggle navigation menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-72 bg-card border-border/60">
-                <SheetHeader className="mb-6 text-left">
-                  <SheetTitle className="flex items-center space-x-2 text-lg font-bold">
-                    <img src={logoSrc} alt="" className="w-6 h-6 object-contain" />
-                    <span>AlgoXAI Navigation</span>
-                  </SheetTitle>
-                </SheetHeader>
-
-                <div className="flex flex-col space-y-1">
-                  {navItems.map(({ path, label, icon: Icon }) => (
-                    <Link
-                      key={path}
-                      to={path}
-                      onClick={() => setMobileOpen(false)}
-                      className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-                        isActive(path)
-                          ? "bg-primary/10 text-primary font-semibold"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{label}</span>
-                    </Link>
-                  ))}
-
-                  <div className="pt-4 mt-4 border-t border-border/40">
-                    {user ? (
-                      <>
-                        <Link
-                          to="/profile"
-                          onClick={() => setMobileOpen(false)}
-                          className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-muted/30 mb-2"
-                        >
-                          <User className="w-4 h-4 text-primary" />
-                          <span>My Profile</span>
-                        </Link>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            signOut();
-                            setMobileOpen(false);
-                          }}
-                          className="w-full justify-start text-xs text-destructive gap-2"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          <span>Sign Out</span>
-                        </Button>
-                      </>
-                    ) : (
-                      <Link to="/auth" onClick={() => setMobileOpen(false)}>
-                        <Button size="sm" className="w-full gap-2 text-xs">
-                          <LogIn className="w-4 h-4" />
-                          <span>Sign In / Register</span>
-                        </Button>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+            </SheetTrigger>
+            <SheetContent className="overflow-y-auto">
+              <SheetHeader>
+                <SheetTitle>Explore AlgoXAI</SheetTitle>
+              </SheetHeader>
+              <nav
+                aria-label="More navigation"
+                className="flex flex-col gap-2 mt-8"
+              >
+                {[...navItems, ...moreItems].map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === "/"}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `rounded-xl p-3 text-sm ${isActive ? "bg-accent text-primary" : "text-muted-foreground hover:bg-muted"}`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+                {user && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      void signOut();
+                      setOpen(false);
+                    }}
+                  >
+                    <LogOut />
+                    Sign out
+                  </Button>
+                )}
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>
   );
-};
-
-export default Header;
+}

@@ -298,7 +298,7 @@ const PathfindingVisualizer: React.FC = () => {
       </div>
 
       {/* Grid Canvas */}
-      <div className="border border-border/70 rounded-xl p-4 bg-slate-950 overflow-x-auto shadow-sm">
+      <div className="border border-border/70 rounded-xl p-4 bg-muted/30 overflow-x-auto">
         <div
           className="grid gap-[2px] mx-auto select-none"
           style={{
@@ -315,8 +315,8 @@ const PathfindingVisualizer: React.FC = () => {
               const isPath = pathSet.has(key);
               const isVisited = visitedSet.has(key);
 
-              let bgClass = "bg-slate-900/80 border border-slate-800/60";
-              if (isWall) bgClass = "bg-slate-700 border-slate-600 scale-95";
+              let bgClass = "bg-background border border-border/60";
+              if (isWall) bgClass = "bg-muted-foreground/50 border-border scale-95";
               else if (isStart) bgClass = "bg-emerald-500 border-emerald-400 text-white shadow-sm";
               else if (isTarget) bgClass = "bg-rose-500 border-rose-400 text-white shadow-sm";
               else if (isPath) bgClass = "bg-amber-400 border-amber-300 scale-105 shadow-sm transition-all duration-150";
@@ -349,7 +349,7 @@ const PathfindingVisualizer: React.FC = () => {
             <span>Target Node</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-slate-700"></div>
+            <div className="w-3 h-3 rounded-sm bg-muted-foreground/50"></div>
             <span>Wall / Obstacle (Click & drag to draw)</span>
           </div>
           <div className="flex items-center gap-1.5">

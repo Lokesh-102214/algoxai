@@ -85,36 +85,37 @@ const PracticePage: React.FC = () => {
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Practice Library</h1>
+        <p className="eyebrow">THE PRACTICE LIBRARY / BUILD YOUR INSTINCTS</p>
+        <h1 className="text-3xl font-bold tracking-tight mb-3">A little practice. A deeper understanding.</h1>
         <p className="text-muted-foreground text-sm">
           Curated competitive programming and algorithmic problems with difficulty ratings, topic tags, and verified links.
         </p>
       </div>
 
       {/* Dynamic Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-        <Card className="p-4 text-center border-border/60">
+      <div className="practice-metrics grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+        <div className="practice-metric">
           <div className="text-2xl font-bold text-primary">{totalSolvedCount} / {problems.length}</div>
           <div className="text-xs text-muted-foreground mt-0.5">Problems Solved</div>
-        </Card>
-        <Card className="p-4 text-center border-border/60">
+        </div>
+        <div className="practice-metric">
           <div className="text-2xl font-bold text-emerald-500">
             {problems.filter((p) => p.difficulty === "Easy" && p.solved).length} / {problems.filter((p) => p.difficulty === "Easy").length}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">Easy Completed</div>
-        </Card>
-        <Card className="p-4 text-center border-border/60">
+        </div>
+        <div className="practice-metric">
           <div className="text-2xl font-bold text-amber-500">
             {problems.filter((p) => p.difficulty === "Medium" && p.solved).length} / {problems.filter((p) => p.difficulty === "Medium").length}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">Medium Completed</div>
-        </Card>
-        <Card className="p-4 text-center border-border/60">
+        </div>
+        <div className="practice-metric">
           <div className="text-2xl font-bold text-red-500">
             {problems.filter((p) => p.difficulty === "Hard" && p.solved).length} / {problems.filter((p) => p.difficulty === "Hard").length}
           </div>
           <div className="text-xs text-muted-foreground mt-0.5">Hard Completed</div>
-        </Card>
+        </div>
       </div>
 
       {/* Filters Bar */}
@@ -123,6 +124,7 @@ const PracticePage: React.FC = () => {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
+              aria-label="Search problems"
               placeholder="Search problems..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -131,7 +133,7 @@ const PracticePage: React.FC = () => {
           </div>
 
           <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-            <SelectTrigger className="h-9 text-xs">
+            <SelectTrigger aria-label="Difficulty" className="h-9 text-xs">
               <SelectValue placeholder="Difficulty" />
             </SelectTrigger>
             <SelectContent>
@@ -143,7 +145,7 @@ const PracticePage: React.FC = () => {
           </Select>
 
           <Select value={ratingFilter} onValueChange={setRatingFilter}>
-            <SelectTrigger className="h-9 text-xs">
+            <SelectTrigger aria-label="Rating bracket" className="h-9 text-xs">
               <SelectValue placeholder="Rating Bracket" />
             </SelectTrigger>
             <SelectContent>
@@ -156,7 +158,7 @@ const PracticePage: React.FC = () => {
           </Select>
 
           <Select value={topicFilter} onValueChange={setTopicFilter}>
-            <SelectTrigger className="h-9 text-xs">
+            <SelectTrigger aria-label="Topic" className="h-9 text-xs">
               <SelectValue placeholder="Topic" />
             </SelectTrigger>
             <SelectContent>
@@ -172,7 +174,7 @@ const PracticePage: React.FC = () => {
       {/* Problems List */}
       <div className="space-y-3">
         {filteredProblems.map((problem) => (
-          <Card key={problem.id} className="p-5 border-border/60 hover:border-primary/40 transition-colors">
+          <Card key={problem.id} className="practice-row rounded-none border-0 border-b p-5 bg-transparent border-border/60 hover:bg-muted/30 transition-colors">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">

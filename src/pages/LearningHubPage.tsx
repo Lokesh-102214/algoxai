@@ -171,7 +171,8 @@ const AdaptiveQuiz = ({ onComplete }: { onComplete: (scores: Record<string, numb
         <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto mb-4">
           <GraduationCap className="w-7 h-7" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">Algorithmic Skill Assessment</h2>
+        <p className="eyebrow justify-center">YOUR LEARNING PATH / START WITH THE FUNDAMENTALS</p>
+        <h1 className="text-2xl font-medium text-foreground mb-4">Find your starting point.</h1>
         <p className="text-sm text-muted-foreground">
           5 fundamental diagnostic questions to pinpoint your knowledge distribution and construct your roadmap.
         </p>
@@ -283,11 +284,11 @@ const TopicContentCard = ({ topic, score }: { topic: typeof TOPICS[0]; score: nu
       </div>
 
       <Tabs defaultValue="read" className="px-5 pb-5">
-        <TabsList className="w-full grid grid-cols-4 h-8">
-          <TabsTrigger value="read" className="text-xs gap-1"><BookOpen className="w-3 h-3" />Guide</TabsTrigger>
-          <TabsTrigger value="video" className="text-xs gap-1"><Video className="w-3 h-3" />Video</TabsTrigger>
-          <TabsTrigger value="ai" className="text-xs gap-1"><Bot className="w-3 h-3" />Ask AI</TabsTrigger>
-          <TabsTrigger value="practice" className="text-xs gap-1"><Puzzle className="w-3 h-3" />Solve</TabsTrigger>
+        <TabsList aria-label={`${topic.title} resources`} className="grid h-11 w-full grid-cols-4 gap-1 p-1">
+          <TabsTrigger value="read" className="h-8 min-w-0 w-full gap-1 px-1 py-0 text-[10px] sm:text-xs [&_svg]:shrink-0"><BookOpen className="w-3 h-3" />Guide</TabsTrigger>
+          <TabsTrigger value="video" className="h-8 min-w-0 w-full gap-1 px-1 py-0 text-[10px] sm:text-xs [&_svg]:shrink-0"><Video className="w-3 h-3" />Video</TabsTrigger>
+          <TabsTrigger value="ai" className="h-8 min-w-0 w-full gap-1 px-1 py-0 text-[10px] sm:text-xs [&_svg]:shrink-0"><Bot className="w-3 h-3" />Ask AI</TabsTrigger>
+          <TabsTrigger value="practice" className="h-8 min-w-0 w-full gap-1 px-1 py-0 text-[10px] sm:text-xs [&_svg]:shrink-0"><Puzzle className="w-3 h-3" />Solve</TabsTrigger>
         </TabsList>
 
         <TabsContent value="read" className="mt-3">
@@ -373,6 +374,7 @@ const LearningPathStepper = ({ path, scores }: { path: string[]; scores: Record<
 
 // ─── Main Page ────────────────────────────────────────────────
 const LearningHubPage: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [quizDone, setQuizDone] = useState(false);
   const [skillScores, setSkillScores] = useState<Record<string, number>>({});
@@ -403,8 +405,7 @@ const LearningHubPage: React.FC = () => {
               setLearningPath(row.recommended_path as any);
               setQuizDone(true);
             }
-          })
-          .catch((err) => {
+          }, (err) => {
             console.warn('Could not fetch learning path from Supabase:', err);
           });
       }
@@ -490,7 +491,7 @@ const LearningHubPage: React.FC = () => {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Learning Hub</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">

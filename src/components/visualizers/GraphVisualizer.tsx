@@ -1,3 +1,4 @@
+import { useTheme } from "next-themes";
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,6 +23,7 @@ interface Edge {
 }
 
 const GraphVisualizer = () => {
+  const { resolvedTheme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
@@ -92,8 +94,8 @@ const GraphVisualizer = () => {
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
+    const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (event.clientY - rect.top) * (canvas.height / rect.height);
 
     // Find clicked node
     const clickedNode = nodes.find(node => {
@@ -324,7 +326,7 @@ const GraphVisualizer = () => {
         ctx.beginPath();
         ctx.moveTo(fromNode.x, fromNode.y);
         ctx.lineTo(toNode.x, toNode.y);
-        ctx.strokeStyle = edge.highlighted ? '#10b981' : '#6b7280';
+        ctx.strokeStyle = edge.highlighted ? '#6ba38a' : resolvedTheme === 'dark' ? '#687d96' : '#7e94ae';
         ctx.lineWidth = edge.highlighted ? 4 : 2;
         ctx.stroke();
       }
@@ -347,11 +349,11 @@ const GraphVisualizer = () => {
       } else if (node.inQueue) {
         ctx.fillStyle = '#06b6d4'; // Cyan for in queue
       } else {
-        ctx.fillStyle = '#3b82f6'; // Blue for unvisited
+        ctx.fillStyle = resolvedTheme === 'dark' ? '#7b9dcf' : '#326cb8'; // Blue for unvisited
       }
       
       ctx.fill();
-      ctx.strokeStyle = '#1f2937';
+      ctx.strokeStyle = resolvedTheme === 'dark' ? '#282a2c' : '#d8dee8';
       ctx.lineWidth = 2;
       ctx.stroke();
 
@@ -361,7 +363,7 @@ const GraphVisualizer = () => {
       ctx.textAlign = 'center';
       ctx.fillText(node.id.toString(), node.x, node.y + 5);
     });
-  }, [nodes, edges, path]);
+  }, [nodes, edges, path, resolvedTheme]);
 
   return (
     <div className="space-y-6">
@@ -418,7 +420,7 @@ const GraphVisualizer = () => {
           width={600}
           height={500}
           onClick={handleCanvasClick}
-          className="cursor-pointer"
+          className="cursor-pointer max-w-full h-auto mx-auto"
         />
       </div>
 

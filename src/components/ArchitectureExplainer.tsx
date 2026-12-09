@@ -9,21 +9,24 @@ import { Code2, Upload, FileText, Layers, Loader2, Sparkles } from 'lucide-react
 import { useAIChat } from '@/hooks/useAIChat';
 import MarkdownRenderer from '@/components/MarkdownRenderer';
 import mermaid from 'mermaid';
+import { useTheme } from 'next-themes';
 
-mermaid.initialize({ startOnLoad: false, theme: 'dark', themeVariables: { primaryColor: '#38bdf8', lineColor: '#64748b', textColor: '#e2e8f0' } });
+
 
 const MermaidDiagram = ({ chart }: { chart: string }) => {
+  const { resolvedTheme } = useTheme();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!ref.current || !chart.trim()) return;
+    mermaid.initialize({ startOnLoad: false, theme: resolvedTheme === 'dark' ? 'dark' : 'neutral' });
     const id = `mermaid-${Date.now()}`;
     mermaid.render(id, chart).then(({ svg }) => {
       if (ref.current) ref.current.innerHTML = svg;
     }).catch(() => {
       if (ref.current) ref.current.innerHTML = '<p class="text-muted-foreground text-sm">Could not render diagram</p>';
     });
-  }, [chart]);
+  }, [chart, resolvedTheme]);
 
   return <div ref={ref} className="overflow-x-auto py-4" />;
 };
