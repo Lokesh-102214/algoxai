@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./gemini-svg.svg" alt="AlgoXAI logo" width="110" />
+<img src="./public/algoxai-logo.svg" alt="AlgoXAI logo" width="110" />
 
 # AlgoXAI
 
