@@ -15,28 +15,21 @@ import {
 
 export function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="AlgoXAI home">
+    <Link to="/" className="brand" aria-label="ManasCode home">
       <BrandMark />
       <span>
-        AlgoXAI<span className="brand-period">.</span>
+        ManasCode<span className="brand-period">.</span>
       </span>
     </Link>
   );
 }
+
 const navItems = [
   { path: "/", label: "Overview" },
-  { path: "/visualizations", label: "Explore" },
-  { path: "/learning-hub", label: "Learn" },
-  { path: "/practice", label: "Practice" },
-  { path: "/ai", label: "AI Tutor" },
-];
-const moreItems = [
-  { path: "/product", label: "Platform" },
-  { path: "/productivity", label: "Productivity" },
-  { path: "/calendar", label: "Contests" },
-  { path: "/community", label: "Community" },
+  { path: "/product", label: "Harness" },
   { path: "/how-it-works", label: "How it works" },
   { path: "/about", label: "About" },
+  { path: "/contact", label: "Contact" },
 ];
 
 export default function Header() {
@@ -79,11 +72,11 @@ export default function Header() {
           </Button>
           <span className="header-divider" />
           <Button asChild variant="ghost" className="sign-in">
-            <Link to={user ? "/profile" : "/auth"}>
+            <Link to={user ? "/about" : "/auth"}>
               {user ? (
                 <>
                   <User />
-                  My account
+                  Signed in
                 </>
               ) : (
                 <>
@@ -106,13 +99,13 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent className="overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Explore AlgoXAI</SheetTitle>
+                <SheetTitle>Explore ManasCode</SheetTitle>
               </SheetHeader>
               <nav
                 aria-label="More navigation"
                 className="flex flex-col gap-2 mt-8"
               >
-                {[...navItems, ...moreItems].map((item) => (
+                {navItems.map((item) => (
                   <NavLink
                     key={item.path}
                     to={item.path}

@@ -4,6 +4,12 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { LanguageMode } from './types';
+
+export type ProviderChoice = 'sarvam' | 'openai' | 'mock' | 'auto';
+
+/** Language for code comments: always English (default) or the user's language. */
+export type CodeCommentLanguage = 'english' | 'user';
 
 export interface HarnessConfig {
   sarvamApiKey?: string;
@@ -12,12 +18,16 @@ export interface HarnessConfig {
   openaiApiKey?: string;
   openaiBaseUrl: string;
   openaiModel: string;
-  defaultProvider: 'sarvam' | 'openai' | 'mock';
+  defaultProvider: ProviderChoice;
   workspaceRoot: string;
   maxSteps: number;
   verbose: boolean;
-  language: 'hinglish' | 'english' | 'hindi';
+  language: LanguageMode;
+  codeCommentLanguage: CodeCommentLanguage;
 }
+
+const LANGUAGE_VALUES: LanguageMode[] = ['hinglish', 'english', 'hindi', 'devanagari', 'auto'];
+const PROVIDER_VALUES: ProviderChoice[] = ['sarvam', 'openai', 'mock', 'auto'];
 
 /**
  * Loads .env file if present in workspace root or current directory
@@ -54,6 +64,11 @@ export function loadEnvFiles(startDir: string = process.cwd()): void {
   }
 }
 
+function pick<T extends string>(value: string | undefined, allowed: T[], fallback: T): T {
+  const v = (value || '').trim().toLowerCase() as T;
+  return allowed.includes(v) ? v : fallback;
+}
+
 export function getConfig(): HarnessConfig {
   loadEnvFiles();
 
@@ -64,10 +79,11 @@ export function getConfig(): HarnessConfig {
     openaiApiKey: process.env.OPENAI_API_KEY || '',
     openaiBaseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
     openaiModel: process.env.OPENAI_MODEL || 'qwen-2.5-coder-32b',
-    defaultProvider: (process.env.HARNESS_PROVIDER as 'sarvam' | 'openai' | 'mock') || 'sarvam',
+    defaultProvider: pick(process.env.HARNESS_PROVIDER, PROVIDER_VALUES, 'auto'),
     workspaceRoot: process.env.HARNESS_WORKSPACE || process.cwd(),
     maxSteps: Number(process.env.HARNESS_MAX_STEPS) || 25,
     verbose: process.env.HARNESS_VERBOSE === 'true',
-    language: (process.env.HARNESS_LANG as 'hinglish' | 'english' | 'hindi') || 'hinglish',
+    language: pick(process.env.HARNESS_LANG, LANGUAGE_VALUES, 'auto'),
+    codeCommentLanguage: pick<CodeCommentLanguage>(process.env.HARNESS_CODE_COMMENTS, ['english', 'user'], 'english'),
   };
 }

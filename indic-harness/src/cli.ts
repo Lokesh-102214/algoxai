@@ -1,23 +1,23 @@
 /**
- * Indic Coding Harness - Interactive REPL CLI (Days 1 to 4)
- * Claude Code style terminal experience optimized for Sarvam AI & Indic models.
- * Includes Hinglish slash command aliases, Plan Mode gates, BHARAT.md loader,
+ * ManasCode - Interactive REPL CLI (Days 1 to 4)
+ * Hinglish-first terminal coding agent. Works with Sarvam, any OpenAI-compatible
+ * endpoint (OpenRouter, Ollama, vLLM), or the offline mock.
+ * Includes Hinglish slash command aliases, Plan Mode gates, MANAS.md loader,
  * Repo Map symbol indexer, and Hinglish custom developer skills.
  */
 
 import * as readline from 'readline';
 import { getConfig } from './config';
-import { AgentConfig, LanguageMode, ModelProvider } from './types';
+import { AgentConfig, LanguageMode } from './types';
 import { AgentLoop, AgentStepEvent } from './agent/loop';
 import { ToolRegistry } from './tools';
-import { SarvamProvider } from './providers/sarvam';
-import { OpenAICompatibleProvider } from './providers/openai-compatible';
-import { MockProvider } from './providers/mock';
-import { scaffoldBharatMd } from './context/project-file';
+import { createProvider } from './providers';
+import { scaffoldManasMd } from './context/project-file';
 import { BUILTIN_HINGLISH_SKILLS } from './skills';
 
 function printBanner(
   model: string,
+  providerKind: string,
   workspace: string,
   language: string,
   planMode: boolean,
@@ -25,14 +25,14 @@ function printBanner(
   hasRepoMap = false
 ): void {
   console.log('\n===============================================================');
-  console.log('   🇮🇳  Indic Coding Harness (Claude Code Style) v0.3.0');
-  console.log('       Clean-room harness for Sarvam AI & Indic LLMs');
+  console.log('   🇮🇳  ManasCode v0.4.0 — Hinglish-first coding agent');
+  console.log('       Apni bhasha mein code karo, kisi bhi model ke saath');
   console.log('===============================================================');
-  console.log(`Active Model:     ${model}`);
+  console.log(`Active Model:     ${model} (${providerKind})`);
   console.log(`Workspace Root:   ${workspace}`);
   console.log(`Language Mode:    ${language} (Adaptive Hinglish / Devanagari / English)`);
   console.log(`Plan Mode Gate:   ${planMode ? '🔒 ACTIVE (Read-only exploration)' : '🔓 OFF (Direct edits allowed)'}`);
-  console.log(`Project File:     ${projectFile ? `✔ Loaded (${projectFile})` : 'None found (Create with /bharat)'}`);
+  console.log(`Project File:     ${projectFile ? `✔ Loaded (${projectFile})` : 'None found (Create with /manas, or add AGENTS.md)'}`);
   console.log(`Repo Symbol Map:  ${hasRepoMap ? '✔ Active' : 'Disabled'}`);
   console.log(`Hinglish Skills:  ✔ 6 Active (theek-kardo, samjhao, safai, jugaad, etc.)`);
   console.log('---------------------------------------------------------------');
@@ -45,7 +45,7 @@ function printBanner(
   console.log('  /saaf, /clear     - Reset conversation context');
   console.log('  /bhasha, /lang    - Set language (hinglish | english | devanagari | auto)');
   console.log('  /repomap, /naksha - View codebase symbol index');
-  console.log('  /bharat, /init    - Create BHARAT.md agent guidelines file');
+  console.log('  /manas, /init     - Create MANAS.md agent guidelines file');
   console.log('  /dekho <file>     - Quick read file');
   console.log('  /khoj <query>     - Quick grep codebase');
   console.log('  /alvida, /exit    - Quit the harness');
@@ -59,30 +59,13 @@ function truncateString(str: string, maxLen = 300): string {
 
 export async function startCli(): Promise<void> {
   const config = getConfig();
-  const workspaceRoot = process.cwd();
-  let language: LanguageMode = 'auto';
+  const workspaceRoot = config.workspaceRoot;
+  let language: LanguageMode = config.language;
 
-  let provider: ModelProvider;
-  let modelName = 'sarvam-30b';
-
-  if (config.sarvamApiKey) {
-    modelName = config.sarvamModel;
-    provider = new SarvamProvider({
-      apiKey: config.sarvamApiKey,
-      baseUrl: config.sarvamBaseUrl,
-      defaultModel: config.sarvamModel,
-    });
-  } else if (config.openaiApiKey) {
-    modelName = config.openaiModel;
-    provider = new OpenAICompatibleProvider({
-      apiKey: config.openaiApiKey,
-      baseUrl: config.openaiBaseUrl,
-      defaultModel: config.openaiModel,
-    });
-  } else {
-    modelName = 'mock-sarvam-30b';
-    provider = new MockProvider();
-  }
+  const selection = createProvider(config);
+  const provider = selection.provider;
+  let modelName = selection.model;
+  if (selection.warning) console.warn(`\n⚠ ${selection.warning}`);
 
   const toolRegistry = new ToolRegistry();
 
@@ -90,25 +73,26 @@ export async function startCli(): Promise<void> {
     provider,
     model: modelName,
     workspaceRoot,
-    maxSteps: 10,
-    verbose: false,
+    maxSteps: config.maxSteps,
+    verbose: config.verbose,
     language,
     planMode: false,
     enableCompaction: true,
+    codeCommentLanguage: config.codeCommentLanguage,
   };
 
   const loop = new AgentLoop(agentConfig, toolRegistry);
   const projectFile = loop.getProjectInstructions().filename;
   const hasRepoMap = Boolean(loop.getRepoMap());
 
-  printBanner(modelName, workspaceRoot, language, loop.isPlanMode(), projectFile, hasRepoMap);
+  printBanner(modelName, selection.kind, workspaceRoot, language, loop.isPlanMode(), projectFile, hasRepoMap);
 
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
   });
 
-  const getPromptString = () => (loop.isPlanMode() ? '\nindic-code [PLAN] > ' : '\nindic-code > ');
+  const getPromptString = () => (loop.isPlanMode() ? '\nmanascode [PLAN] > ' : '\nmanascode > ');
 
   rl.setPrompt(getPromptString());
   rl.prompt();
@@ -138,7 +122,7 @@ export async function startCli(): Promise<void> {
           console.log('  /saaf, /clear     - Reset conversation context');
           console.log('  /bhasha, /lang    - Set language mode (hinglish | english | devanagari | auto)');
           console.log('  /repomap, /naksha - View repository symbol map');
-          console.log('  /bharat, /init    - Create BHARAT.md guidelines');
+          console.log('  /manas, /init     - Create MANAS.md guidelines');
           console.log('  /dekho <file>     - Quick read file');
           console.log('  /khoj <query>     - Quick grep codebase');
           console.log('  /model <name>     - Switch model name');
@@ -203,7 +187,7 @@ export async function startCli(): Promise<void> {
 
         case '/bhasha':
         case '/lang':
-          if (arg === 'hinglish' || arg === 'english' || arg === 'devanagari' || arg === 'auto') {
+          if (arg === 'hinglish' || arg === 'english' || arg === 'devanagari' || arg === 'hindi' || arg === 'auto') {
             language = arg;
             loop.setActiveLanguage(arg);
             console.log(`\n✔ Language mode set to: ${language}`);
@@ -219,9 +203,10 @@ export async function startCli(): Promise<void> {
           break;
         }
 
+        case '/manas':
         case '/bharat':
         case '/init': {
-          const createdPath = scaffoldBharatMd(workspaceRoot);
+          const createdPath = scaffoldManasMd(workspaceRoot);
           console.log(`\n✔ Created/verified guidelines at: ${createdPath}`);
           loop.reset();
           break;
@@ -265,7 +250,7 @@ export async function startCli(): Promise<void> {
           break;
 
         case '/tools':
-          console.log('\n[Active Minimal Toolset - Claude Code Style]');
+          console.log('\n[Active Minimal Toolset]');
           for (const t of toolRegistry.getDefinitions()) {
             console.log(`  - ${t.name.padEnd(8)} : ${t.description}`);
             console.log(`    Required: [${t.parameters.required.join(', ')}]`);

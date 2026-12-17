@@ -10,11 +10,9 @@ import * as path from 'path';
 import * as os from 'os';
 import { fileURLToPath } from 'url';
 import { getConfig } from '../src/config';
-import { AgentConfig, EvalCategory, EvalResult, ModelProvider } from '../src/types';
+import { AgentConfig, EvalCategory, EvalResult, ModelProvider, ToolCall } from '../src/types';
 import { AgentLoop } from '../src/agent/loop';
-import { SarvamProvider } from '../src/providers/sarvam';
-import { OpenAICompatibleProvider } from '../src/providers/openai-compatible';
-import { MockProvider } from '../src/providers/mock';
+import { createProvider, MockProvider } from '../src/providers';
 import { ToolRegistry } from '../src/tools';
 import { generateMarkdownScorecard, printConsoleScorecard } from './scorecard';
 
@@ -78,7 +76,7 @@ export function loadConfig() {
 }
 `,
   'README.md': `# Sample Project
-This is an Indic-first demonstration project for testing Claude Code tool loop compatibility.
+This is an Indic-first demonstration project for testing the agent tool loop.
 Modules: auth, config, search, state.
 `,
 };
@@ -115,7 +113,8 @@ function parseCliArgs() {
   let providerArg = '';
   let limit = 20;
   let category = 'all';
-  let includeDevanagari = false;
+  // Devanagari is part of the default run (EN / Hinglish / Devanagari); --no-devanagari skips it.
+  let includeDevanagari = true;
 
   for (const arg of args) {
     if (arg.startsWith('--provider=')) {
@@ -126,6 +125,8 @@ function parseCliArgs() {
       category = arg.split('=')[1];
     } else if (arg === '--devanagari' || arg === '--include-devanagari') {
       includeDevanagari = true;
+    } else if (arg === '--no-devanagari') {
+      includeDevanagari = false;
     }
   }
 
@@ -136,28 +137,13 @@ export async function runEvaluation(): Promise<void> {
   const { providerArg, limit, category, includeDevanagari } = parseCliArgs();
   const config = getConfig();
 
-  // Determine provider
-  let provider: ModelProvider;
-  let modelName = 'sarvam-30b';
-
-  if (providerArg === 'mock' || (!config.sarvamApiKey && !config.openaiApiKey && !providerArg)) {
-    console.log('[INFO] Running in mock/simulation evaluation mode.');
-    modelName = 'mock-sarvam-30b';
-    provider = new MockProvider();
-  } else if (providerArg === 'openai' || (!config.sarvamApiKey && config.openaiApiKey)) {
-    modelName = config.openaiModel;
-    provider = new OpenAICompatibleProvider({
-      apiKey: config.openaiApiKey || 'mock-key',
-      baseUrl: config.openaiBaseUrl,
-      defaultModel: config.openaiModel,
-    });
-  } else {
-    modelName = config.sarvamModel;
-    provider = new SarvamProvider({
-      apiKey: config.sarvamApiKey || 'mock-key',
-      baseUrl: config.sarvamBaseUrl,
-      defaultModel: config.sarvamModel,
-    });
+  // Determine provider (--provider=sarvam|openai|mock overrides HARNESS_PROVIDER)
+  const selection = createProvider(config, providerArg || undefined);
+  const provider: ModelProvider = selection.provider;
+  const modelName = selection.model;
+  if (selection.warning) console.warn(`[WARN] ${selection.warning}`);
+  if (selection.kind === 'mock') {
+    console.log('[INFO] Running in mock mode: this checks the harness wiring, not model quality.');
   }
 
   const datasetPath = path.join(__dirname, 'dataset.json');
@@ -174,7 +160,7 @@ export async function runEvaluation(): Promise<void> {
   tasks = tasks.slice(0, limit);
 
   console.log(`\n======================================================`);
-  console.log(`    Indic Coding Harness Benchmark Evaluator (Day 3/4)`);
+  console.log(`    ManasCode Benchmark Evaluator (Day 1-4)`);
   console.log(`======================================================`);
   console.log(`Target Model:    ${modelName}`);
   console.log(`Tasks Loaded:    ${tasks.length}`);
@@ -245,84 +231,20 @@ async function evaluateTaskPrompt(
   const toolRegistry = new ToolRegistry();
   const startTime = Date.now();
 
-  // If using MockProvider, enqueue deterministic actions matching task expectations
+  // If using MockProvider, script one call per expected tool so the pass check is exercised end to end
   if (provider instanceof MockProvider) {
     provider.reset();
-
-    if (task.category === 'repo_qa') {
-      provider.enqueue({
-        tool_calls: [
-          {
-            id: 'call_grep_1',
-            name: 'grep',
-            arguments: { pattern: 'export' },
-          },
-        ],
-      });
-      provider.enqueue({
-        content:
-          language === 'devanagari'
-            ? `मैंने कोडबेस में खोज कर ली है। ${task.title} का उत्तर तैयार है।`
-            : language === 'hinglish'
-            ? `Maine codebase search kar liya hai. ${task.title} ke hisaab se answer taiyar hai.`
-            : `I have reviewed the repository. Here is the verified answer for ${task.title}.`,
-      });
-    } else {
-      const targetFile = task.target_file || 'src/search.ts';
-      const fullTarget = path.join(sandbox, targetFile);
-      const fileLines = fs.existsSync(fullTarget)
-        ? fs.readFileSync(fullTarget, 'utf-8').split('\n').filter((l) => l.trim().length > 3)
-        : ['// Initial placeholder'];
-      const oldLine = fileLines[0] || '// Initial placeholder';
-
-      provider.enqueue({
-        tool_calls: [
-          {
-            id: 'call_read_1',
-            name: 'read',
-            arguments: { path: targetFile },
-          },
-        ],
-      });
-
-      if (task.category === 'test_writing') {
-        provider.enqueue({
-          tool_calls: [
-            {
-              id: 'call_write_1',
-              name: 'write',
-              arguments: {
-                path: targetFile,
-                content: `import { describe, it, expect } from 'vitest';\n// Generated test suite for ${task.id}\n`,
-              },
-            },
-          ],
-        });
-      } else {
-        provider.enqueue({
-          tool_calls: [
-            {
-              id: 'call_edit_1',
-              name: 'edit',
-              arguments: {
-                path: targetFile,
-                old_string: oldLine,
-                new_string: `${oldLine} // Fixed for ${task.id}`,
-              },
-            },
-          ],
-        });
-      }
-
-      provider.enqueue({
-        content:
-          language === 'devanagari'
-            ? `कार्य ${task.title} पूरा हो गया है। फ़ाइल अपडेट कर दी गई है।`
-            : language === 'hinglish'
-            ? `Bhai ${task.title} theek kar diya hai. Code modify ho gaya.`
-            : `Completed task ${task.title}. Target file updated successfully.`,
-      });
+    for (const call of buildMockToolCalls(task, sandbox)) {
+      provider.enqueue({ tool_calls: [call] });
     }
+    provider.enqueue({
+      content:
+        language === 'devanagari'
+          ? `कार्य "${task.title}" पूरा हो गया है।`
+          : language === 'hinglish'
+          ? `Bhai "${task.title}" ho gaya.`
+          : `Completed task "${task.title}".`,
+    });
   }
 
   const loop = new AgentLoop(agentConfig, toolRegistry);
@@ -352,12 +274,13 @@ async function evaluateTaskPrompt(
   const missingTools = task.expected_tools.filter((t) => !calledToolNames.has(t));
 
   const hasContent = Boolean(runResult.finalResponse && runResult.finalResponse.trim().length > 0);
-  const pass = runResult.success && hasContent && (missingTools.length === 0 || toolErrors === 0);
+  // Strict: the run must finish, answer, use every expected tool, and hit no tool errors.
+  const pass = runResult.success && hasContent && missingTools.length === 0 && toolErrors === 0;
 
   let feedback = 'Completed successfully';
   if (!pass) {
-    if (toolErrors > 0) feedback = `${toolErrors} tool call error(s) occurred`;
-    else if (missingTools.length > 0) feedback = `Missing expected tools: ${missingTools.join(', ')}`;
+    if (missingTools.length > 0) feedback = `Missing expected tools: ${missingTools.join(', ')}`;
+    else if (toolErrors > 0) feedback = `${toolErrors} tool call error(s) occurred`;
     else feedback = 'Failed to produce valid final answer';
   }
 
@@ -374,6 +297,47 @@ async function evaluateTaskPrompt(
     feedback,
     durationMs,
   };
+}
+
+function buildMockToolCalls(task: DatasetItem, sandbox: string): ToolCall[] {
+  const targetFile = task.target_file || 'src/search.ts';
+  const fullTarget = path.join(sandbox, targetFile);
+  const firstLine =
+    (fs.existsSync(fullTarget)
+      ? fs.readFileSync(fullTarget, 'utf-8').split(/\r?\n/).find((l) => l.trim().length > 3)
+      : undefined) || '// Initial placeholder for eval task';
+
+  return task.expected_tools.map((tool, i): ToolCall => {
+    const id = `mock_${tool}_${i}`;
+    switch (tool) {
+      case 'read':
+        return { id, name: 'read', arguments: { path: targetFile } };
+      case 'grep':
+        return { id, name: 'grep', arguments: { pattern: 'export' } };
+      case 'glob':
+        return { id, name: 'glob', arguments: { pattern: '**/*.ts' } };
+      case 'write':
+        // Tests are written to the target; refactors write a new helper module
+        return {
+          id,
+          name: 'write',
+          arguments: {
+            path: task.category === 'test_writing' ? targetFile : `src/generated_${task.id}.ts`,
+            content: `// Generated for ${task.id}\nexport {};\n`,
+          },
+        };
+      case 'edit':
+        return {
+          id,
+          name: 'edit',
+          arguments: { path: targetFile, old_string: firstLine, new_string: `${firstLine} // updated for ${task.id}` },
+        };
+      case 'bash':
+        return { id, name: 'bash', arguments: { command: 'node --version' } };
+      default:
+        return { id, name: tool, arguments: {} };
+    }
+  });
 }
 
 // Execute directly if run as main

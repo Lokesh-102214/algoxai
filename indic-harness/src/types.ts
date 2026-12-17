@@ -1,6 +1,6 @@
 /**
  * Indic Coding Harness - Core Type Definitions
- * Clean-room architecture inspired by Claude Code / OpenCode specifications.
+ * Clean-room design, inspired by publicly documented coding agents (Claude Code, opencode).
  */
 
 export type Role = 'system' | 'user' | 'assistant' | 'tool';
@@ -50,6 +50,8 @@ export interface ToolResult {
 }
 
 export interface ProviderRequestOptions {
+  /** Overrides the provider's default model for this request */
+  model?: string;
   messages: Message[];
   tools?: ToolDefinition[];
   temperature?: number;
@@ -87,6 +89,8 @@ export interface AgentConfig {
   language: LanguageMode;
   planMode?: boolean;
   enableCompaction?: boolean;
+  /** 'english' (default): code comments stay English. 'user': comments follow the user's language. */
+  codeCommentLanguage?: 'english' | 'user';
   maxContextTokens?: number;
   apiKey?: string;
   baseUrl?: string;

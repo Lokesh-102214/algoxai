@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
-import { loadProjectInstructions, scaffoldBharatMd } from '../src/context/project-file';
+import { loadProjectInstructions, scaffoldManasMd } from '../src/context/project-file';
 import { buildRepoMap, extractSymbolsFromSource } from '../src/context/repo-map';
 import { compactHistory, truncateToolOutput } from '../src/agent/compaction';
 import { Message } from '../src/types';
@@ -22,27 +22,47 @@ describe('Context Management & Memory (Day 4)', () => {
     }
   });
 
-  describe('Project Instructions Discovery (BHARAT.md / AGENTS.md / CLAUDE.md)', () => {
-    it('discovers BHARAT.md in workspace root', () => {
-      fs.writeFileSync(path.join(tempDir, 'BHARAT.md'), '# Bharat Agent Rules\nAlways verify tests.\n');
+  describe('Project Instructions Discovery (MANAS.md / BHARAT.md / AGENTS.md / CLAUDE.md)', () => {
+    it('discovers MANAS.md in workspace root', () => {
+      fs.writeFileSync(path.join(tempDir, 'MANAS.md'), '# ManasCode Agent Rules\nAlways verify tests.\n');
       const res = loadProjectInstructions(tempDir);
       expect(res.found).toBe(true);
-      expect(res.filename).toBe('BHARAT.md');
+      expect(res.filename).toBe('MANAS.md');
       expect(res.content).toContain('Always verify tests');
     });
 
-    it('falls back to AGENTS.md or CLAUDE.md if BHARAT.md is absent', () => {
+    it('merges MANAS.md and AGENTS.md when both exist', () => {
+      fs.writeFileSync(path.join(tempDir, 'MANAS.md'), '# ManasCode\nHinglish mein jawab do.\n');
+      fs.writeFileSync(path.join(tempDir, 'AGENTS.md'), '# Agents\nRun npm test before finishing.\n');
+      fs.writeFileSync(path.join(tempDir, 'CLAUDE.md'), '# Claude\nShould be ignored.\n');
+      const res = loadProjectInstructions(tempDir);
+      expect(res.filenames).toEqual(['MANAS.md', 'AGENTS.md']);
+      expect(res.filename).toBe('MANAS.md + AGENTS.md');
+      expect(res.content).toContain('Hinglish mein jawab do');
+      expect(res.content).toContain('Run npm test before finishing');
+      expect(res.content).not.toContain('Should be ignored');
+      expect(res.content!.indexOf('Hinglish')).toBeLessThan(res.content!.indexOf('npm test'));
+    });
+
+    it('loads AGENTS.md alone when MANAS.md is absent', () => {
+      fs.writeFileSync(path.join(tempDir, 'AGENTS.md'), '# Agents\nUse pnpm.\n');
+      const res = loadProjectInstructions(tempDir);
+      expect(res.filename).toBe('AGENTS.md');
+      expect(res.content).toContain('Use pnpm');
+    });
+
+    it('falls back to CLAUDE.md only if MANAS.md, BHARAT.md, and AGENTS.md are absent', () => {
       fs.writeFileSync(path.join(tempDir, 'CLAUDE.md'), '# Claude Rules\nUse TypeScript.\n');
       const res = loadProjectInstructions(tempDir);
       expect(res.found).toBe(true);
       expect(res.filename).toBe('CLAUDE.md');
     });
 
-    it('scaffolds BHARAT.md if absent', () => {
-      const created = scaffoldBharatMd(tempDir);
+    it('scaffolds MANAS.md if absent', () => {
+      const created = scaffoldManasMd(tempDir);
       expect(fs.existsSync(created)).toBe(true);
       const content = fs.readFileSync(created, 'utf-8');
-      expect(content).toContain('BHARAT.md');
+      expect(content).toContain('MANAS.md');
     });
   });
 

@@ -45,7 +45,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
     const toolsPayload = formatToolsForOpenAI(options.tools);
 
     const body: Record<string, unknown> = {
-      model: this.defaultModel,
+      model: options.model || this.defaultModel,
       messages: options.messages.map((m) => {
         const msg: Record<string, unknown> = {
           role: m.role,

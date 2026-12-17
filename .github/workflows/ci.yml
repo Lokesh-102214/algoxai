@@ -32,9 +32,3 @@ jobs:
 
       - name: Build Web Application
         run: npm run build
-
-      - name: Build Reusable Library Bundle
-        run: npm run build:lib
-
-      - name: Verify npm packaging dry-run
-        run: npm pack --dry-run

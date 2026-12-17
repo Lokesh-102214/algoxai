@@ -1,7 +1,7 @@
 {
   "name": "algoxai",
   "version": "1.0.0",
-  "description": "Open-source observable algorithm engine and React component library for developers, engineering teams, and technical education.",
+  "description": "ManasCode — Open-source Hinglish-first Indic coding harness and web portal for Sarvam AI, Ollama, and OpenAI-compatible LLMs.",
   "type": "module",
   "license": "MIT",
   "author": "Lokesh <https://github.com/Lokesh-102214>",
@@ -14,42 +14,20 @@
   },
   "homepage": "https://github.com/Lokesh-102214/algoxai#readme",
   "keywords": [
-    "algorithms",
-    "data-structures",
-    "visualization",
-    "observable-algorithms",
-    "developer-tools",
-    "threejs",
-    "react-three-fiber",
-    "pathfinding",
-    "dijkstra",
-    "a-star",
-    "binary-search-tree",
-    "sorting",
-    "graph-algorithms",
-    "react-components",
-    "algorithm-engine"
+    "indic-ai",
+    "hinglish",
+    "coding-agent",
+    "manascode",
+    "sarvam-ai",
+    "ollama",
+    "llm-harness",
+    "tool-calling",
+    "developer-tools"
   ],
-  "main": "./dist/lib/algoxai.umd.cjs",
-  "module": "./dist/lib/algoxai.js",
-  "types": "./dist/lib/index.d.ts",
-  "files": [
-    "dist/lib",
-    "README.md",
-    "LICENSE"
-  ],
-  "exports": {
-    ".": {
-      "import": "./dist/lib/algoxai.js",
-      "require": "./dist/lib/algoxai.umd.cjs",
-      "types": "./dist/lib/index.d.ts"
-    }
-  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
-    "build:lib": "vite build --config vite.lib.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "harness": "tsx indic-harness/src/cli.ts",

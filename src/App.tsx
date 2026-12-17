@@ -10,7 +10,6 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { ThemeProvider } from "next-themes";
 
-// Public Marketing & Core Pages
 import HomePage from "./pages/HomePage";
 const ProductPage = lazy(() => import("./pages/ProductPage"));
 const HowItWorksPage = lazy(() => import("./pages/HowItWorksPage"));
@@ -19,17 +18,6 @@ const ContactPage = lazy(() => import("./pages/ContactPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const TermsPage = lazy(() => import("./pages/TermsPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
-
-// Learning & Interactive Tool Pages
-const AlgorithmPage = lazy(() => import("./pages/AlgorithmPage"));
-const VisualizationPage = lazy(() => import("./pages/VisualizationPage"));
-const LearningHubPage = lazy(() => import("./pages/LearningHubPage"));
-const PracticePage = lazy(() => import("./pages/PracticePage"));
-const AIDashboardPage = lazy(() => import("./pages/AIDashboardPage"));
-const ProductivityPage = lazy(() => import("./pages/ProductivityPage"));
-const CalendarPage = lazy(() => import("./pages/CalendarPage"));
-const CommunityPage = lazy(() => import("./pages/CommunityPage"));
-const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function RouteScroll() {
@@ -42,20 +30,14 @@ function RouteScroll() {
 
 function AppLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const isChat = pathname === "/ai";
   return (
-    <div
-      className={`min-h-screen bg-background text-foreground flex flex-col ${isChat ? "chat-shell" : ""}`}
-    >
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       <RouteScroll />
       <Header />
-      <main
-        id="main-content"
-        className={`site-main flex-1 ${isChat ? "chat-main" : ""}`}
-      >
+      <main id="main-content" className="site-main flex-1">
         <ErrorBoundary key={pathname}>{children}</ErrorBoundary>
       </main>
-      {!isChat && <Footer />}
+      <Footer />
     </div>
   );
 }
@@ -67,7 +49,7 @@ const App = () => (
     attribute="class"
     defaultTheme="system"
     enableSystem
-    storageKey="algoxai-theme"
+    storageKey="manascode-theme"
     disableTransitionOnChange
   >
     <QueryClientProvider client={queryClient}>
@@ -83,12 +65,11 @@ const App = () => (
                     className="page-width py-24 text-muted-foreground"
                     role="status"
                   >
-                    Opening the lab...
+                    Loading ManasCode...
                   </div>
                 }
               >
                 <Routes>
-                  {/* Public Pages */}
                   <Route path="/" element={<HomePage />} />
                   <Route path="/product" element={<ProductPage />} />
                   <Route path="/how-it-works" element={<HowItWorksPage />} />
@@ -97,22 +78,6 @@ const App = () => (
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/terms" element={<TermsPage />} />
                   <Route path="/auth" element={<AuthPage />} />
-
-                  {/* Core Platform Modules */}
-                  <Route path="/algorithm/:topic" element={<AlgorithmPage />} />
-                  <Route
-                    path="/visualizations"
-                    element={<VisualizationPage />}
-                  />
-                  <Route path="/learning-hub" element={<LearningHubPage />} />
-                  <Route path="/practice" element={<PracticePage />} />
-                  <Route path="/ai" element={<AIDashboardPage />} />
-                  <Route path="/productivity" element={<ProductivityPage />} />
-                  <Route path="/calendar" element={<CalendarPage />} />
-                  <Route path="/community" element={<CommunityPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-
-                  {/* 404 */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>

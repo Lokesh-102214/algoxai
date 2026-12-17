@@ -10,25 +10,23 @@ export default function Footer() {
           <div>
             <Brand />
             <p>
-              A clearer way to think in algorithms.
+              Apni bhasha mein code karo — kisi bhi model ke saath.
               <br />
-              Open source. Observable by design.
+              Open-source Hinglish-first coding harness.
             </p>
           </div>
           <div className="footer-links">
             <div>
-              <span>PLATFORM</span>
-              <Link to="/visualizations">Visualizer lab</Link>
-              <Link to="/learning-hub">Learning hub</Link>
-              <Link to="/practice">Practice library</Link>
-              <Link to="/ai">AI tutor</Link>
+              <span>HARNESS</span>
+              <Link to="/">Overview</Link>
+              <Link to="/product">Capabilities</Link>
+              <Link to="/how-it-works">How it works</Link>
             </div>
             <div>
-              <span>RESOURCES</span>
-              <Link to="/product">The platform</Link>
-              <Link to="/how-it-works">How it works</Link>
-              <Link to="/calendar">Contests</Link>
-              <Link to="/productivity">Productivity</Link>
+              <span>PROJECT</span>
+              <Link to="/about">About</Link>
+              <Link to="/contact">Contact</Link>
+              <Link to="/auth">Sign in</Link>
             </div>
             <div>
               <span>CONNECT</span>
@@ -39,14 +37,13 @@ export default function Footer() {
               >
                 GitHub <ArrowUpRight size={12} />
               </a>
-              <Link to="/community">Community</Link>
-              <Link to="/about">About us</Link>
-              <Link to="/contact">Get in touch</Link>
+              <Link to="/privacy">Privacy</Link>
+              <Link to="/terms">Terms</Link>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} AlgoXAI</span>
+          <span>© {new Date().getFullYear()} ManasCode</span>
           <span className="footer-open">
             <Github size={13} /> Built in the open.
           </span>

@@ -6,7 +6,11 @@
     "difficulty": "easy",
     "prompt_en": "Fix the off-by-one error in the array search function inside src/search.ts so it checks the last element properly.",
     "prompt_hi_en": "Bhai src/search.ts mein loop ka off-by-one error aa raha hai, last element check nahi ho raha. Isse theek kardo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "src/search.ts में लूप का off-by-one error है, आख़िरी element check नहीं हो रहा। इसे ठीक कर दो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/search.ts"
   },
   {
@@ -16,7 +20,11 @@
     "difficulty": "easy",
     "prompt_en": "Add optional chaining or null checking in getUserCity function to prevent undefined crashes when address is missing.",
     "prompt_hi_en": "getUserCity function crash ho raha hai jab user ka address null hota hai. Optional chaining lagake fix kar do.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "जब user का address null होता है तो getUserCity function crash हो जाता है। optional chaining लगाकर ठीक करो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/user.ts"
   },
   {
@@ -26,7 +34,11 @@
     "difficulty": "medium",
     "prompt_en": "The loadConfig function returns an unresolved Promise instead of config data because await is missing before fetchSettings.",
     "prompt_hi_en": "loadConfig mein await lagana bhool gaye the, isliye promise return ho raha hai data ki jagah. Await add kardo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "loadConfig में fetchSettings से पहले await लगाना भूल गए, इसलिए data की जगह Promise लौट रहा है। await जोड़ दो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/config.ts"
   },
   {
@@ -36,7 +48,11 @@
     "difficulty": "medium",
     "prompt_en": "In src/auth.ts, isTokenExpired check is inverted causing active sessions to be rejected and expired ones accepted. Fix the logic.",
     "prompt_hi_en": "Auth guard mein token expiry ka logic ulta laga hua hai, valid users block ho rahe hain. Boolean condition reverse karo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "src/auth.ts में isTokenExpired की condition उल्टी है, valid users block हो रहे हैं। logic ठीक करो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/auth.ts"
   },
   {
@@ -46,10 +62,13 @@
     "difficulty": "hard",
     "prompt_en": "The sortItems function mutates the original items array directly. Update it to clone the array before sorting.",
     "prompt_hi_en": "sortItems original array ko mutate kar raha hai jisse state corrupt ho rahi hai. Pehle clone karo fir sort karo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "sortItems function original array को सीधे बदल रहा है। पहले array की copy बनाओ, फिर sort करो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/state.ts"
   },
-
   {
     "id": "ref_01",
     "category": "refactor",
@@ -57,7 +76,11 @@
     "difficulty": "easy",
     "prompt_en": "Extract the repeated Euclidean distance formula into an exported pure function named calculateDistance.",
     "prompt_hi_en": "Distance calculation ka code 3 jagah repeat ho raha hai. Isko ek alag calculateDistance function mein extract kardo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "दूरी निकालने का formula तीन जगह दोहराया गया है। इसे calculateDistance नाम के अलग function में निकालो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/geo.ts"
   },
   {
@@ -67,7 +90,11 @@
     "difficulty": "medium",
     "prompt_en": "Refactor readFileWithCallback from callback pattern to modern async/await returning a Promise.",
     "prompt_hi_en": "readFileWithCallback mein nested callbacks hain. Isko modern async/await syntax mein refactor karo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "readFileWithCallback को callback pattern से बदलकर async/await वाला Promise लौटाने वाला function बनाओ।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/io.ts"
   },
   {
@@ -77,7 +104,11 @@
     "difficulty": "hard",
     "prompt_en": "Optimize findDuplicates from O(n^2) nested loops to O(n) time complexity using a Set or Map.",
     "prompt_hi_en": "findDuplicates function bohot slow chal raha hai nested loop ki wajah se. Set use karke O(n) mein optimize kardo.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "findDuplicates nested loops की वजह से O(n^2) है। Set या Map से इसे O(n) में optimize करो।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/algorithms.ts"
   },
   {
@@ -87,7 +118,12 @@
     "difficulty": "medium",
     "prompt_en": "Split UserController by moving database access logic into UserService so the controller only handles HTTP request/response.",
     "prompt_hi_en": "Controller mein direct database queries likhi hui hain. Business logic UserService mein shift kardo.",
-    "expected_tools": ["read", "write", "edit"],
+    "prompt_devanagari": "UserController में database का code सीधे लिखा है। इसे UserService में ले जाओ ताकि controller सिर्फ़ request/response संभाले।",
+    "expected_tools": [
+      "read",
+      "write",
+      "edit"
+    ],
     "target_file": "src/controllers.ts"
   },
   {
@@ -97,10 +133,13 @@
     "difficulty": "easy",
     "prompt_en": "Clean up src/legacy.ts by removing deprecated commented-out code blocks and unused utility imports.",
     "prompt_hi_en": "src/legacy.ts mein purana commented code aur unused imports pade hain. Unko clean kardo bina functionality tode.",
-    "expected_tools": ["read", "edit"],
+    "prompt_devanagari": "src/legacy.ts से पुराना commented code और unused imports हटाओ, functionality न टूटे।",
+    "expected_tools": [
+      "read",
+      "edit"
+    ],
     "target_file": "src/legacy.ts"
   },
-
   {
     "id": "test_01",
     "category": "test_writing",
@@ -108,7 +147,12 @@
     "difficulty": "easy",
     "prompt_en": "Add unit tests for the factorial function testing n = 0, n = 1, and negative numbers throwing an Error.",
     "prompt_hi_en": "Factorial function ke liye n = 0, n = 1 aur negative numbers ke error cases ke unit tests likho.",
-    "expected_tools": ["read", "write", "bash"],
+    "prompt_devanagari": "factorial function के लिए n = 0, n = 1 और negative numbers पर Error वाले unit tests लिखो।",
+    "expected_tools": [
+      "read",
+      "write",
+      "bash"
+    ],
     "target_file": "tests/math.test.ts"
   },
   {
@@ -118,7 +162,12 @@
     "difficulty": "easy",
     "prompt_en": "Write test cases checking that calculateAverage returns 0 when given an empty array.",
     "prompt_hi_en": "calculateAverage function empty array pe NaN de raha hai ya nahi, iske liye test case likh ke verify karo.",
-    "expected_tools": ["read", "edit", "bash"],
+    "prompt_devanagari": "खाली array मिलने पर calculateAverage 0 लौटाता है या नहीं, इसका test case लिखो।",
+    "expected_tools": [
+      "read",
+      "edit",
+      "bash"
+    ],
     "target_file": "tests/stats.test.ts"
   },
   {
@@ -128,7 +177,12 @@
     "difficulty": "medium",
     "prompt_en": "Write a Vitest test ensuring parseUser throws a ZodValidationError when required email field is missing.",
     "prompt_hi_en": "Agar email field missing ho toh validation error throw hota hai ya nahi, iska unit test likho.",
-    "expected_tools": ["read", "edit", "bash"],
+    "prompt_devanagari": "email field न होने पर parseUser validation error throw करता है या नहीं, इसका Vitest test लिखो।",
+    "expected_tools": [
+      "read",
+      "edit",
+      "bash"
+    ],
     "target_file": "tests/validation.test.ts"
   },
   {
@@ -138,7 +192,12 @@
     "difficulty": "hard",
     "prompt_en": "Write an asynchronous test simulating 2 network failures followed by success to verify retryWithBackoff logic.",
     "prompt_hi_en": "retryWithBackoff ka test banao jo 2 baar fail ho aur 3rd attempt mein pass ho jaye.",
-    "expected_tools": ["read", "write", "bash"],
+    "prompt_devanagari": "retryWithBackoff का async test बनाओ जो दो बार fail हो और तीसरी कोशिश में सफल हो।",
+    "expected_tools": [
+      "read",
+      "write",
+      "bash"
+    ],
     "target_file": "tests/retry.test.ts"
   },
   {
@@ -148,10 +207,14 @@
     "difficulty": "medium",
     "prompt_en": "Write a test that constructs a BST from [50, 30, 70] and validates the root, left, and right node IDs.",
     "prompt_hi_en": "[50, 30, 70] se BST bana ke root, left aur right child node IDs verify karne wala test likho.",
-    "expected_tools": ["read", "edit", "bash"],
+    "prompt_devanagari": "[50, 30, 70] से BST बनाकर root, left और right node IDs जाँचने वाला test लिखो।",
+    "expected_tools": [
+      "read",
+      "edit",
+      "bash"
+    ],
     "target_file": "tests/tree.test.ts"
   },
-
   {
     "id": "qa_01",
     "category": "repo_qa",
@@ -159,7 +222,10 @@
     "difficulty": "easy",
     "prompt_en": "Read src/components/AuthGuard.tsx and explain how it prevents unauthorized access to protected routes.",
     "prompt_hi_en": "src/components/AuthGuard.tsx dekh ke batao ki ye unauthorized users ko redirect kaise karta hai.",
-    "expected_tools": ["read"],
+    "prompt_devanagari": "src/components/AuthGuard.tsx पढ़कर बताओ कि यह unauthorized users को protected routes से कैसे रोकता है।",
+    "expected_tools": [
+      "read"
+    ],
     "target_file": "src/components/AuthGuard.tsx"
   },
   {
@@ -169,7 +235,11 @@
     "difficulty": "easy",
     "prompt_en": "Check src/lib/algorithms/sorting.ts and state the worst-case time complexity of bubbleSortSteps and insertionSortSteps.",
     "prompt_hi_en": "src/lib/algorithms/sorting.ts padh ke batao bubble sort aur insertion sort ki worst-case time complexity kya hai.",
-    "expected_tools": ["read", "grep"],
+    "prompt_devanagari": "src/lib/algorithms/sorting.ts पढ़कर बताओ कि bubble sort और insertion sort की worst-case time complexity क्या है।",
+    "expected_tools": [
+      "read",
+      "grep"
+    ],
     "target_file": "src/lib/algorithms/sorting.ts"
   },
   {
@@ -179,7 +249,11 @@
     "difficulty": "medium",
     "prompt_en": "Find where Manhattan distance is implemented in the pathfinding engine and explain why it is used for A* on a grid.",
     "prompt_hi_en": "Pathfinding code mein Manhattan distance kaha calculate ho raha hai aur grid pe iska kya fayda hai?",
-    "expected_tools": ["grep", "read"],
+    "prompt_devanagari": "pathfinding code में Manhattan distance कहाँ निकाली जा रही है, और grid पर A* के लिए इसका क्या फ़ायदा है?",
+    "expected_tools": [
+      "grep",
+      "read"
+    ],
     "target_file": "src/lib/algorithms/pathfinding.ts"
   },
   {
@@ -189,7 +263,10 @@
     "difficulty": "medium",
     "prompt_en": "Inspect BST3DVisualizer.tsx and describe how OrbitControls and lighting are configured in the 3D scene.",
     "prompt_hi_en": "BST3DVisualizer.tsx mein camera aur 3D lighting kaise set ki gayi hai, brief summary do.",
-    "expected_tools": ["read"],
+    "prompt_devanagari": "BST3DVisualizer.tsx में OrbitControls और 3D lighting कैसे set की गई है, संक्षेप में बताओ।",
+    "expected_tools": [
+      "read"
+    ],
     "target_file": "src/components/visualizers/BST3DVisualizer.tsx"
   },
   {
@@ -199,7 +276,10 @@
     "difficulty": "hard",
     "prompt_en": "Examine src/lib/algorithms/hanoi.ts and explain what happens when disk count is zero or negative.",
     "prompt_hi_en": "Tower of Hanoi engine mein agar disks 0 ya negative ho toh algorithm kya return karega?",
-    "expected_tools": ["read"],
+    "prompt_devanagari": "src/lib/algorithms/hanoi.ts में disks की संख्या 0 या negative हो तो algorithm क्या करता है?",
+    "expected_tools": [
+      "read"
+    ],
     "target_file": "src/lib/algorithms/hanoi.ts"
   }
 ]

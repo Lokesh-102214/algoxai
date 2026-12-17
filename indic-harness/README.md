@@ -1,6 +1,8 @@
-# 🇮🇳 Indic Coding Harness (Claude Code Style)
+# 🇮🇳 ManasCode — Hinglish-first coding agent
 
-A clean-room, developer-first coding agent harness designed for **Sarvam AI** (`sarvam-30b`, `sarvam-105b`) and Indic LLMs. Implements public Claude Code behaviors (minimal toolset, exact-string fail-safe edits, tool repair auto-fix, session checklist, context compaction, repo map, Plan Mode gates, and bilingual Hinglish/English output).
+**Apni bhasha mein code karo — kisi bhi model ke saath, free mein bhi.**
+
+A clean-room, open-source coding agent that understands Hinglish, Hindi (Devanagari) and English prompts, and runs on **any** model: Sarvam (`sarvam-30b`, `sarvam-105b`), a free local model via Ollama, OpenRouter, or any OpenAI-compatible endpoint. Features: minimal toolset, exact-string fail-safe edits, tool-call repair, session checklist, context compaction, repo map, Plan Mode, and replies in the user's language with code kept in English. (Inspired by publicly documented coding agents such as Claude Code and opencode; not affiliated with them.)
 
 ---
 
@@ -26,7 +28,7 @@ A clean-room, developer-first coding agent harness designed for **Sarvam AI** (`
                                                 ▼
                             ┌────────────────────────────────────────┐
                             │    Context Compactor & Repo Map        │
-                            │  - BHARAT.md Project Instructions      │
+                            │  - MANAS.md + AGENTS.md Instructions   │
                             │  - Compact Symbol Index (<repo_map>)   │
                             │  - Tool Output & History Compaction    │
                             └───────────────────┬────────────────────┘
@@ -56,7 +58,7 @@ A clean-room, developer-first coding agent harness designed for **Sarvam AI** (`
                             │ Cleaned Tool Calls             │
                             ▼                                │
          ┌───────────────────────────────────────────────────┴───────┐
-         │              Minimal 7-Tool Claude Code Suite             │
+         │              Minimal 7-Tool Suite                         │
          │  • read   : line numbers + pagination                     │
          │  • write  : auto-mkdir parent directories                 │
          │  • edit   : fail-safe exact unique match (no line drift)  │
@@ -71,21 +73,32 @@ A clean-room, developer-first coding agent harness designed for **Sarvam AI** (`
 
 ## 🚀 Quick Start
 
-### 1. Configure Environment (Optional for Live Sarvam AI)
+### 1. Pick a model (create `.env` in the project root)
 
-Create or update `.env` in the project root:
+**Free local path (no signup):** run [Ollama](https://ollama.com) with a coder model, then:
 
 ```bash
-# Sarvam AI API Configuration
-SARVAM_API_KEY="your-sarvam-api-key"
-SARVAM_BASE_URL="https://api.sarvam.ai/v1"
-SARVAM_MODEL="sarvam-30b" # or sarvam-105b
-
-# Optional OpenAI fallback
-OPENAI_API_KEY="your-openai-key"
+OPENAI_BASE_URL="http://localhost:11434/v1"   # no API key needed
+OPENAI_MODEL="qwen2.5-coder:7b"
 ```
 
-*(If no API keys are provided, the harness automatically runs in offline mock simulation mode so all CLI tools, tests, and benchmarks remain fully functional without credentials).*
+**Sarvam:**
+
+```bash
+SARVAM_API_KEY="your-sarvam-api-key"
+SARVAM_MODEL="sarvam-30b" # or sarvam-105b
+```
+
+**OpenRouter / any OpenAI-compatible API:** set `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`.
+
+| Variable | Values | Default |
+| :--- | :--- | :--- |
+| `HARNESS_PROVIDER` | `auto` \| `sarvam` \| `openai` \| `mock` | `auto` (Sarvam key → Sarvam, OpenAI key or custom URL → OpenAI-compatible, else mock) |
+| `HARNESS_LANG` | `auto` \| `hinglish` \| `devanagari` \| `english` | `auto` |
+| `HARNESS_CODE_COMMENTS` | `english` \| `user` | `english` (comments stay English; `user` writes them in your language) |
+| `HARNESS_MAX_STEPS` | number | `25` |
+
+*(With no model configured the harness runs in an offline mock mode, so the CLI, tests and benchmark still work without credentials.)*
 
 ---
 
@@ -96,7 +109,7 @@ OPENAI_API_KEY="your-openai-key"
 | `npm run harness` | Launch interactive terminal REPL CLI |
 | `npm run harness:probe` | Run live Sarvam API diagnostics (auth, schemas, streaming) |
 | `npm run harness:eval` | Run 20-task benchmark & generate comparison scorecard |
-| `npm run harness:test` | Run 100% verified Vitest test suite (59/59 tests passing) |
+| `npm run harness:test` | Run the Vitest test suite (69 tests) |
 
 ---
 
@@ -132,7 +145,7 @@ npm run harness
 - `/saaf` or `/clear` : Reset conversational context memory.
 - `/bhasha` or `/lang <mode>` : Set language mode (`hinglish` | `english` | `devanagari` | `auto`).
 - `/repomap` or `/naksha` : Display compact codebase symbol index.
-- `/bharat` or `/init` : Scaffold `BHARAT.md` project agent guidelines.
+- `/manas` or `/init` : Scaffold `MANAS.md` project agent guidelines.
 - `/dekho <file>` : Quick inspect file contents.
 - `/khoj <pattern>` : Quick grep codebase for regex or string.
 - `/alvida` or `/exit` : Close session.
@@ -144,8 +157,9 @@ npm run harness
 1. **Context Compaction (`compaction.ts`):**
    - Head/tail middle-truncation for oversized tool outputs (> 1500 characters).
    - Turn compaction: summarizes earlier turns into `<prior_context_summary>` while preserving recent turns and system prompt intact.
-2. **Project Guidelines (`BHARAT.md` / `AGENTS.md` / `CLAUDE.md`):**
-   - Automatically loaded on startup from the workspace root and injected into the prompt.
+2. **Project Guidelines (`MANAS.md` + `AGENTS.md`):**
+   - Both are loaded on startup and merged (MANAS.md first). `AGENTS.md` is the cross-tool standard, so existing projects work without a new file format.
+   - `CLAUDE.md` is read only as a fallback when neither exists.
 3. **Repo Map Symbol Index (`repo-map.ts`):**
    - Scans project source files (`.ts`, `.tsx`, `.js`, `.py`) and builds a compact index of exported functions, classes, interfaces, and types.
    - Prevents the agent from executing wasteful blind `grep` iterations.
@@ -157,7 +171,7 @@ npm run harness
 
 ## 🔬 Benchmark Evaluation & Hinglish Gap Metric
 
-The evaluation suite evaluates 20 real-world software tasks across 4 categories in dual/triple language modes (**English**, **Hinglish**, and **Devanagari**):
+The evaluation suite runs 20 software tasks across 4 categories, each in **English**, **Hinglish** and **Devanagari**. A task passes only if the agent finishes, answers, uses every expected tool, and hits no tool errors.
 1. **Bug Fix (5 tasks):** Off-by-one errors, null pointers, missing awaits, inverted guards, in-place mutations.
 2. **Refactor (5 tasks):** Extract helpers, callback to async/await, O(n²) optimization, controller extraction, dead code removal.
 3. **Test Writing (5 tasks):** Negative inputs, empty arrays, error throws, async retry, snapshot tests.
@@ -165,11 +179,12 @@ The evaluation suite evaluates 20 real-world software tasks across 4 categories 
 
 ### Run Evaluation:
 ```bash
-# Run full benchmark
+# Run full benchmark (EN + Hinglish + Devanagari)
 npm run harness:eval
 
-# Run with Devanagari evaluation included
-npx tsx indic-harness/eval/run-eval.ts --include-devanagari
+# Pick a provider explicitly, or skip Devanagari
+npx tsx indic-harness/eval/run-eval.ts --provider=openai
+npx tsx indic-harness/eval/run-eval.ts --no-devanagari
 
 # Run with task limit
 npx tsx indic-harness/eval/run-eval.ts --limit=5
@@ -180,6 +195,8 @@ npx tsx indic-harness/eval/run-eval.ts --category=bug_fix
 
 Scorecards are saved automatically to `indic-harness/eval/SCORECARD.md` and `indic-harness/eval/results.json`.
 
+> The committed scorecard comes from the scripted mock provider. It checks harness wiring only; real-model numbers (and the real Hinglish gap) come from the Day 5 baseline runs.
+
 ---
 
 ## 🧪 Verified Test Suite
@@ -189,11 +206,12 @@ Run the Vitest suite:
 npm run harness:test
 ```
 
-**59 passed out of 59 tests (100% pass rate):**
+**69 tests:**
 - `skills.test.ts`: Keyword matching and skill activation for 6 Hinglish developer skills.
 - `detector.test.ts`: Language detection (English, Hinglish, Devanagari, confidence scoring).
 - `transliterate.test.ts`: Devanagari ↔ Roman transliteration and colloquial normalization.
-- `context.test.ts`: BHARAT.md discovery, Repo Map symbol extraction, context compaction.
+- `context.test.ts`: MANAS.md + AGENTS.md merging, Repo Map symbol extraction, context compaction.
+- `config.test.ts`: Provider selection (incl. keyless Ollama), comment-language rule, sticky `/lang` choice.
 - `plan-mode.test.ts`: Read-only enforcement, tool-blocking errors, plan approval unblocking.
 - `tools.test.ts`: Exact-string edits, directory confinement, command blocklist, todo tracking.
 - `repair.test.ts`: Markdown fence stripping, trailing commas, unquoted keys, single quotes, tag fallback.

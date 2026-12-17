@@ -129,8 +129,11 @@ export function generateMarkdownScorecard(
   const metrics = computeMetrics(results);
   const hasDevanagari = results.some((r) => r.language === 'devanagari');
 
-  let md = `# Indic Coding Harness - Evaluation Scorecard (Day 3 & Day 4)\n\n`;
+  let md = `# ManasCode - Evaluation Scorecard\n\n`;
   md += `**Model:** \`${modelName}\` | **Date:** ${timestamp} | **Tasks Evaluated:** ${metrics.totalTasks}\n\n`;
+  if (modelName.startsWith('mock')) {
+    md += `> **Note:** This run used the scripted mock provider. It verifies harness wiring (tools, loop, scoring) only; it says nothing about model quality or the real Hinglish gap. Run with a real provider for real numbers.\n\n`;
+  }
 
   md += `## 1. High-Level Summary\n\n`;
   md += `| Metric | English Prompt | Hinglish Prompt | ${hasDevanagari ? 'Devanagari Prompt | ' : ''}Hinglish Gap |\n`;

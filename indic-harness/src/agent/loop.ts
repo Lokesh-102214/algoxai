@@ -66,19 +66,23 @@ export class AgentLoop {
     this.reset();
   }
 
+  private buildPrompt(): string {
+    const pi = this.projectInstructions;
+    return buildSystemPrompt({
+      workspaceRoot: this.config.workspaceRoot,
+      language: this.activeLanguage,
+      projectInstructions: pi.found && pi.filename && pi.content ? { filename: pi.filename, content: pi.content } : undefined,
+      repoMap: this.repoMapText,
+      planMode: this.planModeManager.isPlanMode(),
+      codeCommentLanguage: this.config.codeCommentLanguage,
+    });
+  }
+
   public reset(): void {
     this.messages = [
       {
         role: 'system',
-        content: buildSystemPrompt({
-          workspaceRoot: this.config.workspaceRoot,
-          language: this.activeLanguage,
-          projectInstructions: this.projectInstructions.found && this.projectInstructions.filename && this.projectInstructions.content
-            ? { filename: this.projectInstructions.filename, content: this.projectInstructions.content }
-            : undefined,
-          repoMap: this.repoMapText,
-          planMode: this.planModeManager.isPlanMode(),
-        }),
+        content: this.buildPrompt(),
       },
     ];
     this.toolExecutions = [];
@@ -92,7 +96,9 @@ export class AgentLoop {
     return this.activeLanguage;
   }
 
+  /** Sets the user's language preference. 'auto' re-enables per-prompt detection. */
   public setActiveLanguage(lang: LanguageMode): void {
+    this.config.language = lang;
     this.activeLanguage = lang;
     this.reset();
   }
@@ -139,15 +145,7 @@ export class AgentLoop {
       if (detected.detected !== this.activeLanguage) {
         this.activeLanguage = detected.detected;
         if (this.messages.length > 0 && this.messages[0].role === 'system') {
-          this.messages[0].content = buildSystemPrompt({
-            workspaceRoot: this.config.workspaceRoot,
-            language: this.activeLanguage,
-            projectInstructions: this.projectInstructions.found && this.projectInstructions.filename && this.projectInstructions.content
-              ? { filename: this.projectInstructions.filename, content: this.projectInstructions.content }
-              : undefined,
-            repoMap: this.repoMapText,
-            planMode: this.planModeManager.isPlanMode(),
-          });
+          this.messages[0].content = this.buildPrompt();
         }
       }
     }
@@ -182,6 +180,7 @@ export class AgentLoop {
       // 1. Invoke Model Provider
       const toolDefinitions = this.tools.getDefinitions();
       const response = await this.config.provider.chat({
+        model: this.config.model,
         messages: this.messages,
         tools: toolDefinitions,
         temperature: 0.1,

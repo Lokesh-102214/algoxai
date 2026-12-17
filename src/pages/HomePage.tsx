@@ -1,135 +1,147 @@
 ﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Box,
-  Braces,
   Check,
-  Code2,
   Copy,
-  GitBranch,
+  Cpu,
   Github,
+  Languages,
   Layers,
-  Maximize2,
   Pause,
   Play,
   RotateCcw,
-  Route,
-  Search,
-  Share2,
+  ShieldCheck,
+  Terminal,
+  Wrench,
 } from "lucide-react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { Button } from "@/components/ui/button";
-import TechnicalDrawing, {
-  type DiagramKind,
-} from "@/components/TechnicalDrawing";
 
-const categories: {
-  id: DiagramKind;
+type PillarId = "indic" | "tools" | "context" | "bench";
+
+const pillars: {
+  id: PillarId;
   title: string;
-  icon: typeof GitBranch;
+  icon: typeof Languages;
   label: string;
   heading: string;
   description: string;
-  complexity: string;
-  tool: string;
+  metric: string;
 }[] = [
   {
-    id: "graph",
-    title: "Graph algorithms",
-    icon: GitBranch,
-    label: "CONNECTIONS, MADE CLEAR",
-    heading: "Find the logic in every connection.",
+    id: "indic",
+    title: "Hinglish & Devanagari",
+    icon: Languages,
+    label: "APNI BHASHA MEIN CODE KARO",
+    heading: "Think in Hinglish. Ship in English.",
     description:
-      "Follow a traversal, inspect each visited node, and see how a shortest path emerges. Make the relationships behind the code tangible.",
-    complexity: "O(V + E)",
-    tool: "graph",
+      "Detects Roman Hinglish, Devanagari Hindi, and English automatically. Normalizes colloquial prompts while keeping all code, types, and git commits in idiomatic English.",
+    metric: "6 Hinglish Skills",
   },
   {
-    id: "sorting",
-    title: "Sorting & searching",
+    id: "tools",
+    title: "7-Tool Agent Core",
+    icon: Wrench,
+    label: "FAIL-SAFE BY DESIGN",
+    heading: "Minimal tools. Maximum reliability.",
+    description:
+      "Built with read, write, exact-string edit, bash, grep, glob, and todo. Includes a heuristic JSON repair layer that auto-fixes malformed tool calls from smaller or Indic models.",
+    metric: "Exact-Match Edits",
+  },
+  {
+    id: "context",
+    title: "Memory & Plan Mode",
     icon: Layers,
-    label: "ORDER FROM COMPLEXITY",
-    heading: "Every comparison tells a story.",
+    label: "64K / 128K CONTEXT READY",
+    heading: "Explore first. Edit after approval.",
     description:
-      "Watch values move into place. Change the input, follow each comparison, and explore the mechanics of Bubble, Selection, and Insertion sort.",
-    complexity: "O(n²)",
-    tool: "sorting",
+      "Loads MANAS.md and AGENTS.md on startup, indexes repository symbols into a compact repo map, compacts older turns, and enforces read-only Plan Mode via /yojana and /karo.",
+    metric: "Compaction + Repo Map",
   },
   {
-    id: "tree",
-    title: "Trees & structures",
-    icon: Box,
-    label: "THINK IN DIMENSIONS",
-    heading: "A new perspective on data.",
+    id: "bench",
+    title: "Provider-Agnostic",
+    icon: Cpu,
+    label: "ZERO VENDOR LOCK-IN",
+    heading: "Sarvam AI, Ollama, or any endpoint.",
     description:
-      "Trace the branches of a binary search tree, then open the spatial lab to insert values, inspect traversals, and explore the structure in 3D.",
-    complexity: "O(h)",
-    tool: "bst3d",
-  },
-  {
-    id: "pathfinding",
-    title: "Pathfinding",
-    icon: Route,
-    label: "THE WAY FORWARD",
-    heading: "Explore every possible next step.",
-    description:
-      "Build a grid, place obstacles, and compare how A* and Dijkstra explore the space between a starting point and a destination.",
-    complexity: "O((V + E) log V)",
-    tool: "pathfinding",
+      "Run with Sarvam-30B / 105B, free local Ollama models, OpenRouter, or custom OpenAI-compatible servers. Benchmark English vs Hinglish vs Devanagari on 20 coding tasks.",
+    metric: "20 Dual-Lang Tasks",
   },
 ];
+
+const traceSteps = [
+  {
+    badge: "USER PROMPT",
+    detail: '"Bhai src/search.ts mein off-by-one error theek kardo"',
+  },
+  {
+    badge: "DETECTOR",
+    detail: "Detected: hinglish (confidence 0.92) · Skill: theek-kardo",
+  },
+  {
+    badge: "TOOL CALL",
+    detail: 'read({ path: "src/search.ts", start_line: 1, line_count: 25 })',
+  },
+  {
+    badge: "REPAIR LAYER",
+    detail: "Sanitized trailing comma in edit JSON args (0 retries wasted)",
+  },
+  {
+    badge: "FAIL-SAFE EDIT",
+    detail: 'edit({ path: "src/search.ts", old_string: "low < high", new_string: "low <= high" })',
+  },
+  {
+    badge: "RESPONSE",
+    detail: '"Loop boundary low <= high kar diya hai. Tests ab 100% pass ho rahe hain!"',
+  },
+];
+
 const capabilities = [
   {
     number: "01",
-    icon: Search,
-    title: "Inspect every step",
-    text: "Move through execution at your pace. Understand what changed, and why it matters.",
-    link: "/visualizations",
-    action: "Explore the lab",
+    icon: Terminal,
+    title: "Interactive Hinglish REPL",
+    text: "Use natural Hinglish prompts or slash aliases like /yojana, /karo, /soochi, /madad, and /saaf.",
+    link: "/product",
+    action: "Explore capabilities",
   },
   {
     number: "02",
-    icon: Braces,
-    title: "Go beyond the diagram",
-    text: "Connect intuition to implementation with curated problems and focused learning paths.",
-    link: "/practice",
-    action: "Find your next problem",
+    icon: ShieldCheck,
+    title: "Safe & Fail-Safe Execution",
+    text: "Workspace boundary confinement, destructive bash command blocklist, and unique exact-string edits.",
+    link: "/how-it-works",
+    action: "See how it works",
   },
   {
     number: "03",
-    icon: Share2,
-    title: "Make understanding reusable",
-    text: "Export execution traces and share reproducible states in your docs, lessons, or code reviews.",
-    link: "/product",
-    action: "Meet the platform",
+    icon: Cpu,
+    title: "Portable Skill Pack",
+    text: "Includes 6 .agents/skills/hinglish-* runbooks and MANAS.md + AGENTS.md project guidelines.",
+    link: "/about",
+    action: "Read about ManasCode",
   },
 ];
 
 export default function HomePage() {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [active, setActive] = useState<DiagramKind>("graph");
+  const [active, setActive] = useState<PillarId>("indic");
   const [copied, setCopied] = useState(false);
-  const category = categories.find((c) => c.id === active)!;
+
+  const pillar = pillars.find((p) => p.id === active)!;
+  const PillarIcon = pillar.icon;
+
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(
       () =>
         setStep((s) => {
-          if (s >= 5) {
+          if (s >= traceSteps.length - 1) {
             setPlaying(false);
-            return 5;
+            return traceSteps.length - 1;
           }
           return s + 1;
         }),
@@ -137,65 +149,48 @@ export default function HomePage() {
     );
     return () => window.clearInterval(timer);
   }, [playing]);
+
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 2000);
     return () => window.clearTimeout(timer);
   }, [copied]);
-  const chartData = [4, 8, 12, 16, 20, 24].map((n) => ({
-    n,
-    primary:
-      active === "sorting"
-        ? (n * (n - 1)) / 2
-        : active === "tree"
-          ? Math.ceil(Math.log2(n + 1))
-          : active === "pathfinding"
-            ? Math.round(n * Math.log2(n))
-            : n + Math.floor(n * 1.5),
-    reference:
-      active === "sorting"
-        ? n * n
-        : active === "tree"
-          ? n
-          : active === "pathfinding"
-            ? n * n
-            : (n * n) / 2,
-  }));
+
   const copyCommand = async () => {
     try {
-      await navigator.clipboard.writeText("npm install algoxai");
+      await navigator.clipboard.writeText("npm run harness");
       setCopied(true);
     } catch {
       setCopied(false);
     }
   };
+
   return (
     <div className="home-page">
       <section className="hero-section">
         <div className="hero-atmosphere" aria-hidden="true" />
         <div className="hero-content page-width">
           <a href="#explore" className="hero-eyebrow">
-            <span className="status-dot" /> An open lab for algorithmic thinking{" "}
+            <span className="status-dot" /> Open-source Hinglish-first coding harness{" "}
             <ArrowUpRight size={12} />
           </a>
           <h1>
-            See the logic.
+            Apni bhasha mein code karo.
             <br />
-            <span>Build the intuition.</span>
+            <span>Kisi bhi model ke saath.</span>
           </h1>
           <p className="hero-description">
-            A new perspective on algorithms. Explore the structures,
-            <br className="hidden sm:block" /> trace the decisions, and turn
-            abstract code into understanding.
+            ManasCode is an Indic-first autonomous terminal coding agent for Sarvam AI,
+            <br className="hidden sm:block" /> local Ollama models, and any OpenAI-compatible LLM.
           </p>
           <p className="hero-scope">
-            Interactive visualizations <span>·</span> Observable execution{" "}
-            <span>·</span> AI-guided learning
+            Hinglish &amp; Devanagari <span>·</span> 7 fail-safe tools{" "}
+            <span>·</span> JSON repair &amp; Plan Mode
           </p>
           <div className="hero-buttons">
             <Button asChild size="lg">
-              <Link to="/visualizations">
-                Enter the lab <ArrowRight />
+              <Link to="/product">
+                Explore the harness <ArrowRight />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
@@ -209,302 +204,193 @@ export default function HomePage() {
             </Button>
           </div>
         </div>
+
         <div className="hero-showcase page-width">
           <div className="showcase-heading">
             <div>
               <span className="status-dot" />
-              <span>THE OBSERVABLE CANVAS</span>
-              <span className="showcase-tag">Interactive preview</span>
+              <span>MANASCODE AGENT LOOP</span>
+              <span className="showcase-tag">Interactive trace</span>
             </div>
-            <Link
-              to="/visualizations?tool=graph"
-              aria-label="Open graph visualization in the lab"
-            >
-              <Maximize2 size={15} />
+            <Link to="/how-it-works" aria-label="Learn how ManasCode works">
+              <ArrowUpRight size={15} />
             </Link>
           </div>
-          <TechnicalDrawing hero step={step} />
-          <div className="canvas-bottom">
+
+          <div className="rounded-xl border border-border/60 bg-card/80 p-5 md:p-6 font-mono text-sm space-y-3">
+            {traceSteps.map((item, idx) => {
+              const isActive = idx === step;
+              const isPast = idx < step;
+              return (
+                <div
+                  key={item.badge}
+                  className={`flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-lg px-3 py-2 transition-colors ${
+                    isActive
+                      ? "bg-primary/15 text-foreground border border-primary/40"
+                      : isPast
+                        ? "text-foreground/85 bg-muted/30"
+                        : "text-muted-foreground/50"
+                  }`}
+                >
+                  <span className="text-xs font-semibold tracking-wider w-36 shrink-0 text-primary">
+                    [{item.badge}]
+                  </span>
+                  <span className="break-words">{item.detail}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="canvas-bottom mt-4">
             <div className="canvas-caption">
-              <GitBranch size={17} />
+              <Terminal size={17} />
               <span>
-                Weighted graph
-                <span className="caption-detail">
-                  {" "}
-                  / shortest-path illustration
-                </span>
+                Autonomous multi-turn loop with language detection, JSON repair, and exact-string edits.
               </span>
             </div>
-            <div className="playback-controls">
-              <span className="step-label">
-                STEP {String(step + 1).padStart(2, "0")} / 06
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Reset illustration"
+            <div className="canvas-controls">
+              <button
+                type="button"
+                className="play-button"
                 onClick={() => {
-                  setStep(0);
+                  if (step >= traceSteps.length - 1) setStep(0);
+                  setPlaying((p) => !p);
+                }}
+                aria-label={playing ? "Pause" : "Run trace"}
+              >
+                {playing ? <Pause size={14} /> : <Play size={14} />}
+                <span>{playing ? "Pause" : "Run trace"}</span>
+              </button>
+              <button
+                type="button"
+                className="reset-button"
+                onClick={() => {
                   setPlaying(false);
+                  setStep(0);
                 }}
+                aria-label="Reset trace"
               >
-                <RotateCcw />
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  if (step === 5) setStep(0);
-                  setPlaying(!playing);
-                }}
-              >
-                {playing ? <Pause /> : <Play />}
-                {playing ? "Pause" : "Run trace"}
-              </Button>
+                <RotateCcw size={14} />
+              </button>
+              <span className="step-counter">
+                STEP 0{step + 1} / 0{traceSteps.length}
+              </span>
             </div>
           </div>
-        </div>
-        <div className="hero-footnote page-width">
-          <span>
-            BUILT FOR CURIOUS MINDS. DESIGNED FOR DEEPER UNDERSTANDING.
-          </span>
-          <a href="#explore">
-            Scroll to explore <ArrowDown size={13} />
-          </a>
         </div>
       </section>
 
-      <section id="explore" className="explore-section page-width">
-        <div className="section-intro">
-          <div>
-            <p className="eyebrow">01 / EXPLORE THE FUNDAMENTALS</p>
-            <h2>
-              Complex ideas.
-              <br />
-              <span>A clearer perspective.</span>
-            </h2>
-          </div>
-          <p>
-            Less memorizing. More understanding.
-            <br />
-            Explore the building blocks of computation,
-            <br className="hidden sm:block" /> one meaningful interaction at a
-            time.
-          </p>
-        </div>
-        <div className="discipline-layout">
-          <div
-            className="category-list"
-            role="group"
-            aria-label="Algorithm categories"
-          >
-            {categories.map(({ id, title, icon: Icon }, i) => (
+      <section id="explore" className="page-width py-20 border-t border-border/60">
+        <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Harness pillars">
+          {pillars.map((item) => {
+            const Icon = item.icon;
+            const selected = item.id === active;
+            return (
               <button
-                key={id}
+                key={item.id}
                 type="button"
-                aria-pressed={active === id}
-                className={`category-button ${active === id ? "active" : ""}`}
-                onClick={() => setActive(id)}
+                role="tab"
+                aria-selected={selected}
+                aria-pressed={selected}
+                onClick={() => setActive(item.id)}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium border transition-colors ${
+                  selected
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card text-muted-foreground border-border hover:text-foreground"
+                }`}
               >
-                <span className="category-index">0{i + 1}</span>
-                <Icon size={17} />
-                <span>{title}</span>
-                <ArrowUpRight size={14} />
+                <Icon size={15} />
+                {item.title}
               </button>
-            ))}
-            <p className="category-note">
-              Different structures.
-              <br />
-              One connected way to learn.
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center rounded-2xl border border-border/70 bg-card/70 p-8">
+          <div>
+            <p className="text-xs font-mono tracking-widest text-primary uppercase mb-3">
+              {pillar.label}
+            </p>
+            <h2 className="text-3xl font-bold tracking-tight mb-4">
+              {pillar.heading}
+            </h2>
+            <p className="text-muted-foreground leading-relaxed mb-6">
+              {pillar.description}
+            </p>
+            <div className="flex items-center gap-4">
+              <Button asChild>
+                <Link to="/product">
+                  Explore {pillar.title} <ArrowRight />
+                </Link>
+              </Button>
+              <span className="text-xs font-mono text-muted-foreground px-3 py-1.5 rounded-full bg-muted">
+                {pillar.metric}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border/60 bg-background/70 p-6 font-mono text-xs sm:text-sm space-y-2">
+            <div className="flex items-center gap-2 text-primary pb-2 border-b border-border/50">
+              <PillarIcon size={16} />
+              <span>manascode --status</span>
+            </div>
+            <p className="text-muted-foreground">Providers: Sarvam · Ollama · OpenAI-compatible · Mock</p>
+            <p className="text-muted-foreground">Tools: read · write · edit · bash · grep · glob · todo</p>
+            <p className="text-muted-foreground">Context: MANAS.md + AGENTS.md · Repo Map · Compaction</p>
+            <p className="text-foreground">Tests: 59 / 59 passing (Vitest)</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="page-width py-16 border-t border-border/60">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {capabilities.map((cap) => {
+            const Icon = cap.icon;
+            return (
+              <div
+                key={cap.number}
+                className="rounded-2xl border border-border/70 bg-card/60 p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-mono text-primary">{cap.number}</span>
+                    <Icon size={18} className="text-muted-foreground" />
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">{cap.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                    {cap.text}
+                  </p>
+                </div>
+                <Link
+                  to={cap.link}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                >
+                  {cap.action} <ArrowRight size={14} />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="page-width py-16 border-t border-border/60">
+        <div className="rounded-2xl border border-border/70 bg-card/80 p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h2 className="text-2xl font-bold mb-2">Start in 30 seconds</h2>
+            <p className="text-sm text-muted-foreground">
+              Launch the interactive ManasCode REPL with Hinglish, Devanagari, or English prompts.
             </p>
           </div>
-          <div className="discipline-visual" key={active}>
-            <TechnicalDrawing kind={active} step={4} />
-            <div className="drawing-caption">
-              <span>EXECUTION MODEL</span>
-              <span>{category.complexity}</span>
-            </div>
-          </div>
-          <div className="discipline-detail" aria-live="polite">
-            <p className="eyebrow">{category.label}</p>
-            <h3>{category.heading}</h3>
-            <p>{category.description}</p>
-            <Link
-              className="text-action"
-              to={`/visualizations?tool=${category.tool}`}
-            >
-              Explore {category.title.toLowerCase()} <ArrowUpRight size={15} />
-            </Link>
-            <div className="complexity-chart">
-              <div className="chart-heading">
-                <span>Growth, at a glance</span>
-                <span>THEORETICAL</span>
-              </div>
-              <div className="chart-container">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart
-                    data={chartData}
-                    margin={{ top: 10, right: 10, bottom: 0, left: -30 }}
-                  >
-                    <CartesianGrid
-                      stroke="var(--chart-grid)"
-                      vertical={false}
-                      strokeDasharray="2 4"
-                    />
-                    <XAxis
-                      dataKey="n"
-                      tick={{ fill: "var(--chart-text)", fontSize: 10 }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fill: "var(--chart-text)", fontSize: 10 }}
-                      axisLine={false}
-                      tickLine={false}
-                      width={55}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        background: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: 10,
-                        fontSize: 11,
-                      }}
-                      labelFormatter={(n) => `Input size: ${n}`}
-                    />
-                    <Line
-                      name="Model"
-                      type="monotone"
-                      dataKey="primary"
-                      stroke="var(--diagram-accent)"
-                      strokeWidth={1.8}
-                      dot={{ r: 2 }}
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      name="Reference"
-                      type="monotone"
-                      dataKey="reference"
-                      stroke="var(--redline)"
-                      strokeWidth={1}
-                      strokeDasharray="3 4"
-                      dot={false}
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-              <p className="chart-caption">
-                <i /> Model <i /> Reference{" "}
-                <span>Illustrative growth · input size n</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="capabilities-section">
-        <div className="page-width">
-          <div className="section-intro">
-            <div>
-              <p className="eyebrow">02 / FROM OBSERVATION TO UNDERSTANDING</p>
-              <h2>
-                Not just visible.
-                <br />
-                <span>Understandable.</span>
-              </h2>
-            </div>
-            <Link className="text-action" to="/how-it-works">
-              See how it works <ArrowUpRight size={15} />
-            </Link>
-          </div>
-          <div className="capability-grid">
-            {capabilities.map(
-              ({ number, icon: Icon, title, text, link, action }) => (
-                <article key={number}>
-                  <div className="capability-top">
-                    <Icon size={23} strokeWidth={1.3} />
-                    <span>{number}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                  <Link to={link} className="text-action">
-                    {action}
-                    <ArrowUpRight size={14} />
-                  </Link>
-                </article>
-              ),
-            )}
-          </div>
-        </div>
-      </section>
-
-      <section className="open-source-section page-width">
-        <div>
-          <p className="eyebrow">
-            <Code2 size={14} /> OPEN BY DESIGN
-          </p>
-          <h2>
-            Your next idea,
-            <br />
-            <span>built on understanding.</span>
-          </h2>
-          <p>
-            Bring observable algorithms into your own projects.
-            <br />
-            Explore the source, embed a visualizer, or help shape what comes
-            next.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg" variant="outline">
-              <a
-                href="https://github.com/Lokesh-102214/algoxai"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Github /> Explore the source <ArrowUpRight />
-              </a>
-            </Button>
-            <Button asChild variant="ghost" size="lg">
-              <Link to="/learning-hub">
-                Start learning <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-        </div>
-        <div className="code-install">
-          <div>
-            <span className="code-dot" />
-            <span className="code-dot" />
-            <span className="code-dot" />
-            <span>GET STARTED</span>
-          </div>
-          <p>
-            <span>$</span> npm install algoxai{" "}
+          <div className="flex items-center gap-3 bg-background border border-border rounded-xl px-4 py-2.5 font-mono text-sm">
+            <code>npm run harness</code>
             <button
               type="button"
               onClick={copyCommand}
-              aria-label={
-                copied ? "Install command copied" : "Copy install command"
-              }
+              aria-label="Copy install command"
+              className="text-muted-foreground hover:text-foreground transition-colors"
             >
-              {copied ? <Check size={16} /> : <Copy size={16} />}
+              {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}
             </button>
-          </p>
-          <pre>
-            <span>import</span> {"{ SortingVisualizer }"}
-            <br /> <span>from</span> <em>'algoxai'</em>;<br />
-            <br />
-            <span>export default function</span> App() {"{"}
-            <br /> <span>return</span> &lt;<em>SortingVisualizer</em> /&gt;;
-            <br />
-            {"}"}
-          </pre>
-          <div className="code-install-bottom">
-            <span className="status-dot" />
-            {copied
-              ? "Command copied to clipboard"
-              : "TypeScript engines. React components. Yours to build with."}
           </div>
         </div>
       </section>

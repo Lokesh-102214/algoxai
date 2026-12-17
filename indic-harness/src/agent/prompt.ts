@@ -1,7 +1,7 @@
 /**
  * System Prompts for Indic Coding Harness (Day 3 & Day 4)
  * Supports adaptive language guidance (Hinglish / Devanagari / English),
- * project instruction injection (BHARAT.md / AGENTS.md / CLAUDE.md),
+ * project instruction injection (MANAS.md + AGENTS.md, CLAUDE.md fallback),
  * compact repo symbol map, and Plan Mode gates.
  */
 
@@ -13,6 +13,8 @@ export interface PromptBuildOptions {
   projectInstructions?: { filename: string; content: string };
   repoMap?: string;
   planMode?: boolean;
+  /** 'english' (default) keeps code comments in English; 'user' writes them in the user's language. */
+  codeCommentLanguage?: 'english' | 'user';
 }
 
 export function buildSystemPrompt(
@@ -30,7 +32,7 @@ export function buildSystemPrompt(
     options = workspaceRootOrOptions;
   }
 
-  const { workspaceRoot, language = 'hinglish', projectInstructions, repoMap, planMode } = options;
+  const { workspaceRoot, language = 'hinglish', projectInstructions, repoMap, planMode, codeCommentLanguage = 'english' } = options;
 
   let languageGuidance = '';
 
@@ -57,6 +59,11 @@ LANGUAGE & CONVERSATIONAL RULES (HINGLISH - CRUCIAL):
 4. Keep technical explanations clear, concise, and direct. Avoid overly formal Sanskritized Hindi. Speak like an experienced tech lead in a real engineering team.
 `;
   }
+
+  const commentRule =
+    codeCommentLanguage === 'user' && language !== 'english'
+      ? `CODE COMMENT RULE: Identifiers, imports, file paths and commit messages stay in English, but code comments may be written in the user's language (${language === 'devanagari' || language === 'hindi' ? 'Hindi, Devanagari script' : 'Roman Hinglish'}).`
+      : "CODE COMMENT RULE: Code comments, identifiers, and commit messages are always written in English so the code stays readable for any team. Only your conversational explanation follows the user's language.";
 
   let projectFileSection = '';
   if (projectInstructions?.content) {
@@ -88,7 +95,7 @@ PLAN MODE IS CURRENTLY ACTIVE:
 `;
   }
 
-  return `You are IndicCode, an expert autonomous terminal coding assistant built on the Indic Coding Harness.
+  return `You are ManasCode, a Hinglish-first autonomous terminal coding assistant.
 You operate directly on the user's workspace at: "${workspaceRoot}".
 
 CORE CAPABILITIES:
@@ -108,6 +115,7 @@ WORKFLOW RULES:
 4. MINIMAL CHANGES: Do not touch unrelated code. Preserve comments, whitespace, and code style.
 
 ${languageGuidance}
+${commentRule}
 ${planModeSection}
 ${projectFileSection}
 ${repoMapSection}

@@ -11,7 +11,7 @@ import { GlobTool } from '../src/tools/glob';
 import { TodoTool } from '../src/tools/todo';
 import { ExecutionContext } from '../src/tools/base';
 
-describe('Minimal Toolset (Claude Code Style)', () => {
+describe('Minimal Toolset', () => {
   let tempDir: string;
   let context: ExecutionContext;
 

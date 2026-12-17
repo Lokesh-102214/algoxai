@@ -1,5 +1,5 @@
 /**
- * Tool Registry - Exports the complete Claude Code-style toolset.
+ * Tool Registry - Exports the minimal coding toolset.
  */
 
 import { HarnessTool } from './base';
