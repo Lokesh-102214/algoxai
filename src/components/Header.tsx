@@ -15,20 +15,20 @@ import {
 
 export function Brand() {
   return (
-    <Link to="/" className="brand" aria-label="ManasCode home">
+    <Link to="/" className="brand" aria-label="AlgoXAI home">
       <BrandMark />
       <span>
-        ManasCode<span className="brand-period">.</span>
+        AlgoXAI<span className="brand-period">.</span>
       </span>
     </Link>
   );
 }
 
 const navItems = [
-  { path: "/", label: "Overview" },
-  { path: "/product", label: "Harness" },
-  { path: "/how-it-works", label: "How it works" },
-  { path: "/about", label: "About" },
+  { path: "/", label: "Scorecard" },
+  { path: "/product", label: "4-Stage Gate" },
+  { path: "/how-it-works", label: "Horizons" },
+  { path: "/about", label: "Methodology" },
   { path: "/contact", label: "Contact" },
 ];
 
@@ -99,7 +99,7 @@ export default function Header() {
             </SheetTrigger>
             <SheetContent className="overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Explore ManasCode</SheetTitle>
+                <SheetTitle>Explore AlgoXAI</SheetTitle>
               </SheetHeader>
               <nav
                 aria-label="More navigation"

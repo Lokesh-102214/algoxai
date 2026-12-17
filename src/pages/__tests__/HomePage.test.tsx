@@ -12,37 +12,37 @@ const renderHome = () =>
 
 afterEach(() => vi.useRealTimers());
 
-describe("ManasCode homepage", () => {
-  it("switches harness pillar tabs and updates content", () => {
+describe("AlgoXAI Quant Gatekeeper homepage", () => {
+  it("switches 4-Stage Gate tabs and updates content", () => {
     renderHome();
     fireEvent.click(
-      screen.getByRole("tab", { name: /7-Tool Agent Core/i }),
+      screen.getByRole("tab", { name: /Stage D: Risk Firewall/i }),
     );
     expect(
-      screen.getByRole("tab", { name: /7-Tool Agent Core/i }),
+      screen.getByRole("tab", { name: /Stage D: Risk Firewall/i }),
     ).toHaveAttribute("aria-selected", "true");
     expect(
-      screen.getByRole("heading", { name: "Minimal tools. Maximum reliability." }),
+      screen.getByRole("heading", { name: /Hard-coded limits the AI agent cannot override/i }),
     ).toBeInTheDocument();
   });
 
-  it("plays, pauses, resets, and replays the agent trace", () => {
+  it("plays, pauses, resets, and replays the 4-stage gate trace", () => {
     vi.useFakeTimers();
     renderHome();
-    fireEvent.click(screen.getByRole("button", { name: "Run trace" }));
+    fireEvent.click(screen.getByRole("button", { name: "Run gate" }));
     act(() => vi.advanceTimersByTime(1700));
-    expect(screen.getByText("STEP 03 / 06")).toBeInTheDocument();
+    expect(screen.getByText("STAGE 03 / 06")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     act(() => vi.advanceTimersByTime(1700));
-    expect(screen.getByText("STEP 03 / 06")).toBeInTheDocument();
+    expect(screen.getByText("STAGE 03 / 06")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Reset trace" }));
-    expect(screen.getByText("STEP 01 / 06")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Run trace" }));
+    expect(screen.getByText("STAGE 01 / 06")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run gate" }));
     act(() => vi.advanceTimersByTime(5100));
-    expect(screen.getByText("STEP 06 / 06")).toBeInTheDocument();
+    expect(screen.getByText("STAGE 06 / 06")).toBeInTheDocument();
   });
 
-  it("copies the harness run command", async () => {
+  it("copies the Python quant test command", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText },
@@ -51,9 +51,9 @@ describe("ManasCode homepage", () => {
     renderHome();
     await act(async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: "Copy install command" }),
+        screen.getByRole("button", { name: "Copy test command" }),
       );
     });
-    expect(writeText).toHaveBeenCalledWith("npm run harness");
+    expect(writeText).toHaveBeenCalledWith("python -m unittest discover -s tests -v");
   });
 });

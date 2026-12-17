@@ -3,71 +3,36 @@ import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowRight,
-  Cpu,
-  Languages,
-  Layers,
-  ShieldCheck,
-  Terminal,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, Cpu, Layers, Zap } from "lucide-react";
 
 const HowItWorksPage: React.FC = () => {
-  const steps = [
+  const horizons = [
     {
       number: "01",
-      icon: Languages,
-      title: "Detect Language & Match Skill",
-      subtitle: "Hinglish, Devanagari, or English",
+      icon: Zap,
+      title: "High-Frequency / Micro-Intraday",
+      subtitle: "< 10 ms (Colocation) / < 200 ms (Retail API)",
       description:
-        "When you enter a prompt, ManasCode detects whether it is Roman Hinglish, Devanagari Hindi, or English, and checks if it matches one of the 6 Hinglish developer skills (e.g., theek-kardo, samjhao, safai-refactor, jugaad-optimizer, yojana-planner, chalao-jaanch).",
-      detail: "System instructions stay in English for reliable tool-calling while conversational output adapts to your language.",
+        "LLM agents operate OFFLINE ONLY: analyzing microstructure logs, tuning spread and inventory parameters, and refactoring fast execution code. Deterministic tick engines handle orderbook imbalance, statistical arbitrage, and gamma scalping.",
+      detail: "Primary Rule: LLMs never sit on the sub-200ms execution hot path.",
     },
     {
       number: "02",
-      icon: Layers,
-      title: "Load Project Memory & Repo Map",
-      subtitle: "MANAS.md + AGENTS.md + Symbol Index",
+      icon: Cpu,
+      title: "Medium-Frequency (Intraday / Swing)",
+      subtitle: "1 sec – 15 min · NIFTY / BANKNIFTY Options",
       description:
-        "On startup, the harness reads MANAS.md and AGENTS.md (falling back to CLAUDE.md if absent) and scans source files to build a compact <repo_map> of exported functions, classes, interfaces, and types.",
-      detail: "Eliminates blind grep loops and keeps the model oriented on 64K/128K context windows.",
+        "A supervising loop evaluates India VIX regimes and IV term structure, selecting non-directional Iron Flies / Strangles in calm contango markets and shifting to defined-risk Iron Condors or Debit Spreads when VIX spikes, with dynamic Delta hedging at |Delta| > 0.15.",
+      detail: "Deterministic Greeks calculator + TWAP/limit order slicer handle execution.",
     },
     {
       number: "03",
-      icon: Cpu,
-      title: "Invoke Any Model Provider",
-      subtitle: "Sarvam AI, Ollama, OpenRouter, or Mock",
+      icon: Layers,
+      title: "Long-Term (Portfolio / Wealth)",
+      subtitle: "Daily – Quarterly · Equities & Factor ETFs",
       description:
-        "The AgentLoop sends the conversation and compact tool schemas to your chosen provider — Sarvam-30B/105B (with dual api-subscription-key & Bearer auth), local Ollama, OpenRouter, or the offline MockProvider.",
-      detail: "Zero vendor lock-in: switch providers with environment variables or CLI options.",
-    },
-    {
-      number: "04",
-      icon: ShieldCheck,
-      title: "Repair & Validate Tool Calls",
-      subtitle: "Auto-heal malformed JSON & tag fallbacks",
-      description:
-        "If a smaller or Indic model wraps arguments in markdown fences, leaves trailing commas, uses unquoted keys, or emits <tool_call> tags in plain text, the repair layer fixes it automatically before execution.",
-      detail: "Reduces failed turns and keeps multi-step agent loops moving forward.",
-    },
-    {
-      number: "05",
-      icon: Wrench,
-      title: "Execute Fail-Safe Tools (or Plan Mode)",
-      subtitle: "Exact-string edits & workspace confinement",
-      description:
-        "If Plan Mode (/yojana) is active, write, edit, and bash are locked until you approve (/karo). Otherwise, exact-string edits require a unique match, paths are confined to the workspace, and dangerous bash commands are blocked.",
-      detail: "Oversized tool outputs are middle-truncated and older turns are compacted automatically.",
-    },
-    {
-      number: "06",
-      icon: Terminal,
-      title: "Respond in Your Language",
-      subtitle: "English code, Hinglish explanation",
-      description:
-        "Once the task is verified, ManasCode summarizes what changed in natural Hinglish, Hindi, or English while keeping all code identifiers, types, file paths, and commit messages in standard English.",
-      detail: "Team-ready code paired with accessible developer explanations.",
+        "An adversarial Bull vs. Bear vs. Risk Manager debate evaluates macro, fundamental, and EV conviction scores, feeding into Hierarchical Risk Parity (HRP) / Black-Litterman allocation and tax-loss harvesting.",
+      detail: "Post-trade reflections are persisted automatically to harness/learnings.md.",
     },
   ];
 
@@ -78,28 +43,28 @@ const HowItWorksPage: React.FC = () => {
           variant="outline"
           className="mb-4 text-xs font-medium text-primary border-primary/30 bg-primary/5"
         >
-          Agent Loop Architecture
+          Multi-Horizon Harness Architecture
         </Badge>
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
-          How ManasCode Works
+          Decoupled Alpha vs. Deterministic Execution
         </h1>
         <p className="text-lg text-muted-foreground leading-relaxed">
-          A step-by-step look inside the autonomous multi-turn loop engineered for Hinglish prompts and Indic LLMs.
+          AI agents act as researchers and regime supervisors; deterministic non-LLM code enforces risk gates and routes sliced orders.
         </p>
       </div>
 
       <div className="space-y-8 mb-20">
-        {steps.map((step) => {
-          const Icon = step.icon;
+        {horizons.map((h) => {
+          const Icon = h.icon;
           return (
             <Card
-              key={step.number}
+              key={h.number}
               className="p-6 md:p-8 border-border/60 bg-card/80 hover:border-primary/40 transition-all"
             >
               <div className="flex flex-col md:flex-row gap-6 items-start">
                 <div className="flex items-center gap-4 flex-shrink-0">
                   <span className="text-3xl font-extrabold text-primary/40 font-mono">
-                    {step.number}
+                    {h.number}
                   </span>
                   <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                     <Icon className="w-6 h-6" />
@@ -108,17 +73,17 @@ const HowItWorksPage: React.FC = () => {
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-3 mb-2">
                     <h2 className="text-xl font-bold text-foreground">
-                      {step.title}
+                      {h.title}
                     </h2>
                     <span className="text-xs font-medium text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-                      {step.subtitle}
+                      {h.subtitle}
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                    {step.description}
+                    {h.description}
                   </p>
                   <p className="text-xs text-foreground/80 font-medium">
-                    {step.detail}
+                    {h.detail}
                   </p>
                 </div>
               </div>
@@ -130,7 +95,7 @@ const HowItWorksPage: React.FC = () => {
       <div className="text-center">
         <Button asChild size="lg">
           <Link to="/product">
-            Explore all harness modules <ArrowRight />
+            Inspect the 4-Stage Gate <ArrowRight />
           </Link>
         </Button>
       </div>

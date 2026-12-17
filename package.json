@@ -1,7 +1,7 @@
 {
   "name": "algoxai",
   "version": "1.0.0",
-  "description": "ManasCode — Open-source Hinglish-first Indic coding harness and web portal for Sarvam AI, Ollama, and OpenAI-compatible LLMs.",
+  "description": "AlgoXAI — Institutional Quantitative Trading & Indian NSE/BSE Derivatives Harness under a unified SKILL.md contract.",
   "type": "module",
   "license": "MIT",
   "author": "Lokesh <https://github.com/Lokesh-102214>",
@@ -14,15 +14,14 @@
   },
   "homepage": "https://github.com/Lokesh-102214/algoxai#readme",
   "keywords": [
-    "indic-ai",
-    "hinglish",
-    "coding-agent",
-    "manascode",
-    "sarvam-ai",
-    "ollama",
-    "llm-harness",
-    "tool-calling",
-    "developer-tools"
+    "quant-trading",
+    "nse-bse",
+    "options-greeks",
+    "black-scholes",
+    "monte-carlo",
+    "risk-firewall",
+    "skill-md",
+    "algorithmic-trading"
   ],
   "scripts": {
     "dev": "vite",
@@ -30,10 +29,7 @@
     "build:dev": "vite build --mode development",
     "test": "vitest run",
     "test:watch": "vitest",
-    "harness": "tsx indic-harness/src/cli.ts",
-    "harness:probe": "tsx indic-harness/src/probe.ts",
-    "harness:eval": "tsx indic-harness/eval/run-eval.ts",
-    "harness:test": "vitest run indic-harness/tests",
+    "quant:test": "python -m unittest discover -s tests -v",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "preview": "vite preview"

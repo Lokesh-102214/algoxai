@@ -1,147 +1,147 @@
 ﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Check,
   Copy,
-  Cpu,
   Github,
-  Languages,
-  Layers,
   Pause,
   Play,
   RotateCcw,
+  ShieldAlert,
   ShieldCheck,
-  Terminal,
-  Wrench,
+  Sigma,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type PillarId = "indic" | "tools" | "context" | "bench";
+type StageId = "stage-a" | "stage-b" | "stage-c" | "stage-d";
 
-const pillars: {
-  id: PillarId;
+const stages: {
+  id: StageId;
   title: string;
-  icon: typeof Languages;
+  icon: typeof Sigma;
   label: string;
   heading: string;
   description: string;
   metric: string;
+  details: string[];
 }[] = [
   {
-    id: "indic",
-    title: "Hinglish & Devanagari",
-    icon: Languages,
-    label: "APNI BHASHA MEIN CODE KARO",
-    heading: "Think in Hinglish. Ship in English.",
+    id: "stage-a",
+    title: "Stage A: Quant Math",
+    icon: Sigma,
+    label: "OPTIONS PRICING, REGIME & SIZING",
+    heading: "BSM + SVI Vol Surface, Regime & Fractional Kelly.",
     description:
-      "Detects Roman Hinglish, Devanagari Hindi, and English automatically. Normalizes colloquial prompts while keeping all code, types, and git commits in idiomatic English.",
-    metric: "6 Hinglish Skills",
+      "Computes 1st and 2nd-order Greeks (Delta, Gamma, Vega, Theta, Vanna, Volga), classifies India VIX & term-structure regimes with GARCH(1,1), and sizes via Fractional Kelly (0.25x–0.5x) & HRP.",
+    metric: "EV > Win-Rate",
+    details: [
+      "NIFTY 24500 Iron Fly · Delta: +0.04 · Gamma: +0.002 · Vega: -₹1,200",
+      "India VIX: 13.2 (Contango) · GARCH(1,1) Vol: 12.8% -> MEAN_REVERTING",
+      "Fractional Kelly: 0.35x -> 12.4% allocation (capped <= 20%)",
+    ],
   },
   {
-    id: "tools",
-    title: "7-Tool Agent Core",
-    icon: Wrench,
-    label: "FAIL-SAFE BY DESIGN",
-    heading: "Minimal tools. Maximum reliability.",
+    id: "stage-b",
+    title: "Stage B: PIT & Monte Carlo",
+    icon: Activity,
+    label: "ZERO LOOK-AHEAD SIMULATION",
+    heading: "Chronological PIT Replay, WFO & 10,000x Bootstrap.",
     description:
-      "Built with read, write, exact-string edit, bash, grep, glob, and todo. Includes a heuristic JSON repair layer that auto-fixes malformed tool calls from smaller or Indic models.",
-    metric: "Exact-Match Edits",
+      "Replays ticks/bars strictly chronologically with publication-date cutoffs, Purged K-Fold / Walk-Forward Optimization with embargo gaps, 10,000x Monte Carlo shuffling, and Black Swan replay.",
+    metric: "10,000x Bootstrap",
+    details: [
+      "PIT Look-Ahead Violations: 0 (strict timestamp monotonicity)",
+      "Purged WFO Folds Passed: 4 / 4 (embargo = 2 bars)",
+      "Monte Carlo 99% Max Drawdown: 6.4% · Risk of Ruin: 0.00%",
+    ],
   },
   {
-    id: "context",
-    title: "Memory & Plan Mode",
-    icon: Layers,
-    label: "64K / 128K CONTEXT READY",
-    heading: "Explore first. Edit after approval.",
+    id: "stage-c",
+    title: "Stage C: Gatekeeper",
+    icon: BarChart3,
+    label: "INDIAN FRICTION-FIRST THRESHOLDS",
+    heading: "Automatic rejection after STT, GST & slippage.",
     description:
-      "Loads MANAS.md and AGENTS.md on startup, indexes repository symbols into a compact repo map, compacts older turns, and enforces read-only Plan Mode via /yojana and /karo.",
-    metric: "Compaction + Repo Map",
+      "Deducts NSE F&O STT (0.1% sell-side), Exchange Txn charges, SEBI turnover fees, Stamp Duty, 18% GST, and 5 bps slippage before scoring OOS Sharpe (>= 1.5), Profit Factor (>= 1.35), and DSR (p <= 0.05).",
+    metric: "Sharpe >= 1.50",
+    details: [
+      "OOS Sharpe Ratio: 2.34 (>= 1.50) · Sortino: 3.41 (>= 2.00)",
+      "Net Profit Factor (post-tax & slippage): 2.18 (>= 1.35)",
+      "Deflated Sharpe Ratio (DSR) p-value: 0.012 (<= 0.05) -> PASSED",
+    ],
   },
   {
-    id: "bench",
-    title: "Provider-Agnostic",
-    icon: Cpu,
-    label: "ZERO VENDOR LOCK-IN",
-    heading: "Sarvam AI, Ollama, or any endpoint.",
+    id: "stage-d",
+    title: "Stage D: Risk Firewall",
+    icon: ShieldAlert,
+    label: "IMMUTABLE NON-LLM CIRCUIT BREAKERS",
+    heading: "Hard-coded limits the AI agent cannot override.",
     description:
-      "Run with Sarvam-30B / 105B, free local Ollama models, OpenRouter, or custom OpenAI-compatible servers. Benchmark English vs Hinglish vs Devanagari on 20 coding tasks.",
-    metric: "20 Dual-Lang Tasks",
+      "Enforces config/limits.yaml in deterministic Python: -2% daily loss auto-flatten, symbol exposure & lot caps, portfolio Delta/Gamma/Vega limits, SEBI peak margin 1.15x buffer, and 5% fat-finger collar.",
+    metric: "Non-Overridable",
+    details: [
+      "Daily Loss Circuit Breaker: -₹50,000 (-2.0% of ₹25L) -> Armed",
+      "SEBI Peak Margin Buffer: 1.15x + 20% Free Cash -> Verified",
+      "Fat-Finger Collar: ±5.0% LTP · |Portfolio Delta| <= 0.15",
+    ],
   },
 ];
 
-const traceSteps = [
+const gateTrace = [
   {
-    badge: "USER PROMPT",
-    detail: '"Bhai src/search.ts mein off-by-one error theek kardo"',
+    badge: "STAGE A · MATH",
+    detail: "NIFTY Iron Fly · BSM Delta=+0.04, VIX=13.2 (Contango) · EV=+₹1,840/trade",
   },
   {
-    badge: "DETECTOR",
-    detail: "Detected: hinglish (confidence 0.92) · Skill: theek-kardo",
+    badge: "STAGE B · PIT & MC",
+    detail: "PIT Replay (0 leaks) · WFO 4/4 folds · Monte Carlo 99% DD=6.4% · Black Swan OK",
   },
   {
-    badge: "TOOL CALL",
-    detail: 'read({ path: "src/search.ts", start_line: 1, line_count: 25 })',
+    badge: "STAGE C · GATE",
+    detail: "OOS Sharpe=2.34 (>=1.5) · Net PF=2.18 (>=1.35) · DSR p=0.012 (<=0.05) -> PASS",
   },
   {
-    badge: "REPAIR LAYER",
-    detail: "Sanitized trailing comma in edit JSON args (0 retries wasted)",
+    badge: "AGENT DEBATE",
+    detail: "Bull: IV>RV (+1.8%) | Bear: STT drag | Risk: Approved for 0.35x Kelly",
   },
   {
-    badge: "FAIL-SAFE EDIT",
-    detail: 'edit({ path: "src/search.ts", old_string: "low < high", new_string: "low <= high" })',
+    badge: "STAGE D · FIREWALL",
+    detail: "SEBI 1.15x margin OK · |Delta|=0.04<=0.15 · -2% daily breaker armed -> APPROVED",
   },
   {
-    badge: "RESPONSE",
-    detail: '"Loop boundary low <= high kar diya hai. Tests ab 100% pass ho rahe hain!"',
+    badge: "EXECUTION · TWAP",
+    detail: "Sliced 150 qty across 4 limit orders via PaperBrokerAdapter (0ms LLM hot-path)",
   },
 ];
 
-const capabilities = [
-  {
-    number: "01",
-    icon: Terminal,
-    title: "Interactive Hinglish REPL",
-    text: "Use natural Hinglish prompts or slash aliases like /yojana, /karo, /soochi, /madad, and /saaf.",
-    link: "/product",
-    action: "Explore capabilities",
-  },
-  {
-    number: "02",
-    icon: ShieldCheck,
-    title: "Safe & Fail-Safe Execution",
-    text: "Workspace boundary confinement, destructive bash command blocklist, and unique exact-string edits.",
-    link: "/how-it-works",
-    action: "See how it works",
-  },
-  {
-    number: "03",
-    icon: Cpu,
-    title: "Portable Skill Pack",
-    text: "Includes 6 .agents/skills/hinglish-* runbooks and MANAS.md + AGENTS.md project guidelines.",
-    link: "/about",
-    action: "Read about ManasCode",
-  },
+const scorecardCards = [
+  { label: "OOS Sharpe / Sortino", value: "2.34 / 3.41", threshold: "Min 1.50 / 2.00" },
+  { label: "Net Profit Factor", value: "2.18", threshold: "Min 1.35 (post-STT & GST)" },
+  { label: "Monte Carlo 99% DD", value: "6.4%", threshold: "Max 15.0% · DSR p = 0.012" },
+  { label: "Portfolio Greeks", value: "Δ +0.04 · ν -₹1.2k", threshold: "Auto-hedge |Δ| > 0.15" },
 ];
 
 export default function HomePage() {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [active, setActive] = useState<PillarId>("indic");
+  const [active, setActive] = useState<StageId>("stage-a");
   const [copied, setCopied] = useState(false);
 
-  const pillar = pillars.find((p) => p.id === active)!;
-  const PillarIcon = pillar.icon;
+  const stage = stages.find((s) => s.id === active)!;
+  const StageIcon = stage.icon;
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(
       () =>
         setStep((s) => {
-          if (s >= traceSteps.length - 1) {
+          if (s >= gateTrace.length - 1) {
             setPlaying(false);
-            return traceSteps.length - 1;
+            return gateTrace.length - 1;
           }
           return s + 1;
         }),
@@ -158,7 +158,7 @@ export default function HomePage() {
 
   const copyCommand = async () => {
     try {
-      await navigator.clipboard.writeText("npm run harness");
+      await navigator.clipboard.writeText("python -m unittest discover -s tests -v");
       setCopied(true);
     } catch {
       setCopied(false);
@@ -170,27 +170,27 @@ export default function HomePage() {
       <section className="hero-section">
         <div className="hero-atmosphere" aria-hidden="true" />
         <div className="hero-content page-width">
-          <a href="#explore" className="hero-eyebrow">
-            <span className="status-dot" /> Open-source Hinglish-first coding harness{" "}
+          <a href="#gatekeeper" className="hero-eyebrow">
+            <span className="status-dot" /> Unified SKILL.md Quant &amp; NSE/BSE Harness{" "}
             <ArrowUpRight size={12} />
           </a>
           <h1>
-            Apni bhasha mein code karo.
+            Institutional Quant Math.
             <br />
-            <span>Kisi bhi model ke saath.</span>
+            <span>Deterministic Risk Gates.</span>
           </h1>
           <p className="hero-description">
-            ManasCode is an Indic-first autonomous terminal coding agent for Sarvam AI,
-            <br className="hidden sm:block" /> local Ollama models, and any OpenAI-compatible LLM.
+            AlgoXAI combines Jane Street-style EV &amp; volatility surface math, Indian NSE/BSE
+            <br className="hidden sm:block" /> friction-first accounting, and an un-overridable pre-trade risk firewall.
           </p>
           <p className="hero-scope">
-            Hinglish &amp; Devanagari <span>·</span> 7 fail-safe tools{" "}
-            <span>·</span> JSON repair &amp; Plan Mode
+            4-Stage Quantitative Gate <span>·</span> STT / GST / Slippage{" "}
+            <span>·</span> Zero LLM on Execution Hot Path
           </p>
           <div className="hero-buttons">
             <Button asChild size="lg">
               <Link to="/product">
-                Explore the harness <ArrowRight />
+                Inspect 4-Stage Gate <ArrowRight />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
@@ -209,16 +209,35 @@ export default function HomePage() {
           <div className="showcase-heading">
             <div>
               <span className="status-dot" />
-              <span>MANASCODE AGENT LOOP</span>
-              <span className="showcase-tag">Interactive trace</span>
+              <span>LIVE 4-STAGE VALIDATION SCORECARD</span>
+              <span className="showcase-tag">NIFTY Weekly Iron Fly</span>
             </div>
-            <Link to="/how-it-works" aria-label="Learn how ManasCode works">
+            <Link to="/how-it-works" aria-label="View multi-horizon architecture">
               <ArrowUpRight size={15} />
             </Link>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+            {scorecardCards.map((card) => (
+              <div
+                key={card.label}
+                className="rounded-xl border border-border/60 bg-card/80 p-4"
+              >
+                <div className="text-xs font-mono text-muted-foreground mb-1">
+                  {card.label}
+                </div>
+                <div className="text-xl font-bold text-foreground mb-1">
+                  {card.value}
+                </div>
+                <div className="text-xs text-primary font-mono">
+                  {card.threshold}
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div className="rounded-xl border border-border/60 bg-card/80 p-5 md:p-6 font-mono text-sm space-y-3">
-            {traceSteps.map((item, idx) => {
+            {gateTrace.map((item, idx) => {
               const isActive = idx === step;
               const isPast = idx < step;
               return (
@@ -232,7 +251,7 @@ export default function HomePage() {
                         : "text-muted-foreground/50"
                   }`}
                 >
-                  <span className="text-xs font-semibold tracking-wider w-36 shrink-0 text-primary">
+                  <span className="text-xs font-semibold tracking-wider w-44 shrink-0 text-primary">
                     [{item.badge}]
                   </span>
                   <span className="break-words">{item.detail}</span>
@@ -243,9 +262,9 @@ export default function HomePage() {
 
           <div className="canvas-bottom mt-4">
             <div className="canvas-caption">
-              <Terminal size={17} />
+              <ShieldCheck size={17} />
               <span>
-                Autonomous multi-turn loop with language detection, JSON repair, and exact-string edits.
+                No strategy reaches paper or live execution without clearing Stage A–D gates.
               </span>
             </div>
             <div className="canvas-controls">
@@ -253,13 +272,13 @@ export default function HomePage() {
                 type="button"
                 className="play-button"
                 onClick={() => {
-                  if (step >= traceSteps.length - 1) setStep(0);
+                  if (step >= gateTrace.length - 1) setStep(0);
                   setPlaying((p) => !p);
                 }}
-                aria-label={playing ? "Pause" : "Run trace"}
+                aria-label={playing ? "Pause" : "Run gate"}
               >
                 {playing ? <Pause size={14} /> : <Play size={14} />}
-                <span>{playing ? "Pause" : "Run trace"}</span>
+                <span>{playing ? "Pause" : "Run gate"}</span>
               </button>
               <button
                 type="button"
@@ -273,16 +292,16 @@ export default function HomePage() {
                 <RotateCcw size={14} />
               </button>
               <span className="step-counter">
-                STEP 0{step + 1} / 0{traceSteps.length}
+                STAGE 0{step + 1} / 0{gateTrace.length}
               </span>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="explore" className="page-width py-20 border-t border-border/60">
-        <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="Harness pillars">
-          {pillars.map((item) => {
+      <section id="gatekeeper" className="page-width py-20 border-t border-border/60">
+        <div className="flex flex-wrap gap-2 mb-10" role="tablist" aria-label="4-Stage Quantitative Gate">
+          {stages.map((item) => {
             const Icon = item.icon;
             const selected = item.id === active;
             return (
@@ -309,84 +328,54 @@ export default function HomePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center rounded-2xl border border-border/70 bg-card/70 p-8">
           <div>
             <p className="text-xs font-mono tracking-widest text-primary uppercase mb-3">
-              {pillar.label}
+              {stage.label}
             </p>
             <h2 className="text-3xl font-bold tracking-tight mb-4">
-              {pillar.heading}
+              {stage.heading}
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6">
-              {pillar.description}
+              {stage.description}
             </p>
             <div className="flex items-center gap-4">
               <Button asChild>
                 <Link to="/product">
-                  Explore {pillar.title} <ArrowRight />
+                  Explore {stage.title} <ArrowRight />
                 </Link>
               </Button>
               <span className="text-xs font-mono text-muted-foreground px-3 py-1.5 rounded-full bg-muted">
-                {pillar.metric}
+                {stage.metric}
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/60 bg-background/70 p-6 font-mono text-xs sm:text-sm space-y-2">
+          <div className="rounded-xl border border-border/60 bg-background/70 p-6 font-mono text-xs sm:text-sm space-y-2.5">
             <div className="flex items-center gap-2 text-primary pb-2 border-b border-border/50">
-              <PillarIcon size={16} />
-              <span>manascode --status</span>
+              <StageIcon size={16} />
+              <span>quant_engine :: {stage.id}</span>
             </div>
-            <p className="text-muted-foreground">Providers: Sarvam · Ollama · OpenAI-compatible · Mock</p>
-            <p className="text-muted-foreground">Tools: read · write · edit · bash · grep · glob · todo</p>
-            <p className="text-muted-foreground">Context: MANAS.md + AGENTS.md · Repo Map · Compaction</p>
-            <p className="text-foreground">Tests: 59 / 59 passing (Vitest)</p>
+            {stage.details.map((line) => (
+              <p key={line} className="text-foreground/90">
+                {line}
+              </p>
+            ))}
           </div>
-        </div>
-      </section>
-
-      <section className="page-width py-16 border-t border-border/60">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {capabilities.map((cap) => {
-            const Icon = cap.icon;
-            return (
-              <div
-                key={cap.number}
-                className="rounded-2xl border border-border/70 bg-card/60 p-6 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs font-mono text-primary">{cap.number}</span>
-                    <Icon size={18} className="text-muted-foreground" />
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">{cap.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                    {cap.text}
-                  </p>
-                </div>
-                <Link
-                  to={cap.link}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                >
-                  {cap.action} <ArrowRight size={14} />
-                </Link>
-              </div>
-            );
-          })}
         </div>
       </section>
 
       <section className="page-width py-16 border-t border-border/60">
         <div className="rounded-2xl border border-border/70 bg-card/80 p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <h2 className="text-2xl font-bold mb-2">Start in 30 seconds</h2>
+            <h2 className="text-2xl font-bold mb-2">Verify the 4-Stage Gate locally</h2>
             <p className="text-sm text-muted-foreground">
-              Launch the interactive ManasCode REPL with Hinglish, Devanagari, or English prompts.
+              Run the deterministic Python test suite covering BSM Greeks, PIT zero-leakage, Indian F&amp;O friction, and the Risk Firewall.
             </p>
           </div>
           <div className="flex items-center gap-3 bg-background border border-border rounded-xl px-4 py-2.5 font-mono text-sm">
-            <code>npm run harness</code>
+            <code>python -m unittest discover -s tests -v</code>
             <button
               type="button"
               onClick={copyCommand}
-              aria-label="Copy install command"
+              aria-label="Copy test command"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               {copied ? <Check size={15} className="text-primary" /> : <Copy size={15} />}

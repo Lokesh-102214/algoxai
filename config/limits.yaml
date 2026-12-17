@@ -1,0 +1,30 @@
+# IMMUTABLE RISK GUARDRAILS (USER-ONLY EDIT)
+# AI agents MUST NOT modify this file or override these limits in runtime code.
+
+capital:
+  initial_inr: 2500000.0          # 25 Lakh INR base capital
+  max_daily_loss_pct: 0.02        # -2.0% daily loss -> auto-flatten all positions
+  max_drawdown_pct: 0.15          # 15.0% max strategy drawdown
+
+position_limits:
+  max_symbol_exposure_pct: 0.20   # Max 20% of capital per underlying
+  max_open_lots_nifty: 20         # Max NIFTY lots
+  max_open_lots_banknifty: 15     # Max BANKNIFTY lots
+  fat_finger_collar_pct: 0.05     # Reject orders > 5% away from reference LTP
+
+greeks_caps:
+  max_abs_portfolio_delta: 0.15   # Trigger dynamic Delta hedge when |Delta| > 0.15
+  max_abs_portfolio_gamma: 0.05   # Gamma exposure cap
+  max_abs_portfolio_vega: 25000.0 # Max Vega exposure in INR per 1% IV move
+
+margin:
+  sebi_peak_margin_buffer: 1.15   # Require 15% buffer above SEBI SPAN + Exposure margin
+  min_free_margin_pct: 0.20       # Keep >= 20% cash buffer
+
+gatekeeper_thresholds:
+  min_oos_sharpe: 1.50
+  min_oos_sortino: 2.00
+  min_profit_factor: 1.35
+  max_drawdown_pct: 0.15
+  min_calmar_ratio: 1.00
+  max_dsr_p_value: 0.05

@@ -10,21 +10,21 @@ export default function Footer() {
           <div>
             <Brand />
             <p>
-              Apni bhasha mein code karo — kisi bhi model ke saath.
+              Institutional quant math + Indian NSE/BSE microstructure.
               <br />
-              Open-source Hinglish-first coding harness.
+              Deterministic 4-Stage Gate under a unified SKILL.md harness.
             </p>
           </div>
           <div className="footer-links">
             <div>
               <span>HARNESS</span>
-              <Link to="/">Overview</Link>
-              <Link to="/product">Capabilities</Link>
-              <Link to="/how-it-works">How it works</Link>
+              <Link to="/">Gatekeeper Scorecard</Link>
+              <Link to="/product">4-Stage Gate</Link>
+              <Link to="/how-it-works">Multi-Horizon</Link>
             </div>
             <div>
               <span>PROJECT</span>
-              <Link to="/about">About</Link>
+              <Link to="/about">Methodology</Link>
               <Link to="/contact">Contact</Link>
               <Link to="/auth">Sign in</Link>
             </div>
@@ -43,7 +43,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} ManasCode</span>
+          <span>© {new Date().getFullYear()} AlgoXAI</span>
           <span className="footer-open">
             <Github size={13} /> Built in the open.
           </span>

@@ -1,0 +1,41 @@
+# Indian NSE/BSE Transaction Costs & Statutory Charges
+# Used by quant_engine/simulator.py for friction-first backtesting.
+
+equity_delivery:
+  brokerage_pct: 0.0
+  stt_buy_pct: 0.001              # 0.1%
+  stt_sell_pct: 0.001             # 0.1%
+  exchange_txn_nse_pct: 0.0000297 # 0.00297%
+  sebi_turnover_pct: 0.000001     # Rs 10 per crore
+  stamp_duty_buy_pct: 0.00015     # 0.015%
+  gst_pct: 0.18                   # 18% on (brokerage + exchange + sebi)
+  slippage_bps: 3.0
+
+equity_intraday:
+  brokerage_flat_inr: 20.0
+  brokerage_cap_pct: 0.0003
+  stt_buy_pct: 0.0
+  stt_sell_pct: 0.00025            # 0.025% on sell side
+  exchange_txn_nse_pct: 0.0000297
+  sebi_turnover_pct: 0.000001
+  stamp_duty_buy_pct: 0.00003     # 0.003%
+  gst_pct: 0.18
+  slippage_bps: 2.0
+
+fno_options:
+  brokerage_flat_inr: 20.0        # Flat Rs 20 per executed order
+  stt_sell_pct: 0.001             # 0.1% on option sell premium (post Oct 2024 NSE revision)
+  exchange_txn_nse_pct: 0.0003503 # 0.03503% on option premium
+  sebi_turnover_pct: 0.000001     # Rs 10 per crore
+  stamp_duty_buy_pct: 0.00003     # 0.003% on buy side
+  gst_pct: 0.18                   # 18% on (brokerage + exchange + sebi)
+  slippage_bps: 5.0               # Realistic tick/spread slippage
+
+fno_futures:
+  brokerage_flat_inr: 20.0
+  stt_sell_pct: 0.0002            # 0.02% on futures sell value
+  exchange_txn_nse_pct: 0.0000173 # 0.00173%
+  sebi_turnover_pct: 0.000001
+  stamp_duty_buy_pct: 0.00002     # 0.002%
+  gst_pct: 0.18
+  slippage_bps: 2.5

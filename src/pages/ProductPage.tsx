@@ -4,95 +4,88 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
+  Activity,
   ArrowRight,
   BarChart3,
+  Bot,
   CheckCircle2,
-  Cpu,
-  Languages,
-  Layers,
-  ShieldCheck,
-  Terminal,
-  Wrench,
+  ShieldAlert,
+  Sigma,
+  Zap,
 } from "lucide-react";
 
 const ProductPage: React.FC = () => {
   const modules = [
     {
-      icon: Languages,
-      title: "Hinglish & Devanagari Layer",
-      badge: "Language Intelligence",
+      icon: Sigma,
+      title: "Stage A: Quant Math & Volatility",
+      badge: "quant_engine/",
       description:
-        "Detects English, Roman Hinglish, and Devanagari Hindi prompts automatically, normalizing colloquial developer phrasing while enforcing strict English identifiers in code.",
+        "Black-Scholes-Merton pricing with SVI volatility surface fitting, 1st & 2nd-order Greeks, India VIX + GARCH(1,1) regime classification, and Fractional Kelly / HRP sizing.",
       capabilities: [
-        "Keyword-density & Unicode Devanagari detector",
-        "Deterministic Devanagari-to-Roman transliteration",
-        "Colloquial normalizer (thik → theek, kardo → kar do)",
-        "6 built-in Hinglish developer skills (.agents/skills/hinglish-*)",
+        "options_math.py: Delta, Gamma, Vega, Theta, Vanna, Volga",
+        "regime_detector.py: TRENDING / MEAN_REVERTING / HIGH_VOL_CRISIS",
+        "portfolio_opt.py: EV scoring, 0.25x–0.5x Kelly, HRP weights",
       ],
     },
     {
-      icon: Wrench,
-      title: "7-Tool Minimal Agent Suite",
-      badge: "Fail-Safe Tools",
+      icon: Activity,
+      title: "Stage B: PIT & Anti-Overfitting",
+      badge: "simulator.py + pit_data.py",
       description:
-        "Clean-room terminal toolset designed for smaller and Indic LLMs with compact, example-heavy schemas and strict workspace boundary confinement.",
+        "Chronological Point-in-Time replay with zero future data leakage, Walk-Forward Optimization, Purged K-Fold CV, 10,000x Monte Carlo, and Black Swan shocks.",
       capabilities: [
-        "read & write with pagination and auto-mkdir",
-        "edit with exact-string unique match validation",
-        "bash with destructive command blocklist & 240-line cap",
-        "grep, glob, and session todo checklist tracker",
-      ],
-    },
-    {
-      icon: ShieldCheck,
-      title: "Tool-Call JSON Repair Layer",
-      badge: "Self-Healing",
-      description:
-        "Automatically repairs malformed JSON arguments emitted by smaller or Indic models before failing a turn, dramatically reducing wasted steps.",
-      capabilities: [
-        "Strips markdown ```json code fences",
-        "Fixes trailing commas, single quotes, and unquoted keys",
-        "Escapes literal unescaped newlines inside strings",
-        "Extracts <tool_call> and <function=name> text tags",
-      ],
-    },
-    {
-      icon: Layers,
-      title: "Context Compaction & Repo Map",
-      badge: "64K / 128K Memory",
-      description:
-        "Keeps long agent sessions within 64K/128K context windows through middle-truncation, turn summarization, project files, and symbol indexing.",
-      capabilities: [
-        "Loads MANAS.md + AGENTS.md (with CLAUDE.md fallback)",
-        "Builds compact <repo_map> symbol index on startup",
-        "Middle-truncates oversized tool outputs (> 1500 chars)",
-        "Compacts older turns into <prior_context_summary>",
-      ],
-    },
-    {
-      icon: Terminal,
-      title: "Plan Mode & Hinglish CLI",
-      badge: "Interactive REPL",
-      description:
-        "Read-only exploration gate and bilingual terminal REPL with Hinglish slash command aliases so beginners never accidentally overwrite files.",
-      capabilities: [
-        "/yojana or /plan to lock write, edit, and bash",
-        "/karo or /approve to unlock modifications",
-        "/soochi, /madad, /saaf, /naksha, /dekho, /khoj",
-        "/skills or /hunnar to inspect active skill runbooks",
+        "Throws PIT_LOOKAHEAD_VIOLATION on out-of-order timestamps",
+        "Purged K-Fold CV with embargo gap between train and test",
+        "10,000x Monte Carlo 99% MaxDD & March 2020 / June 2024 shocks",
       ],
     },
     {
       icon: BarChart3,
-      title: "IndicCodeBench Evaluator",
-      badge: "20-Task Benchmark",
+      title: "Stage C: Indian Friction Gatekeeper",
+      badge: "config/india_costs.yaml",
       description:
-        "Evaluates models across Bug Fix, Refactor, Test Writing, and Repo Q&A in English, Hinglish, and Devanagari to measure the Hinglish performance gap.",
+        "Every strategy is automatically rejected if it fails out-of-sample thresholds after deducting NSE/BSE statutory charges and realistic tick slippage.",
       capabilities: [
-        "Sarvam AI (30B / 105B), Ollama, OpenRouter & Mock",
-        "Measures pass rate, avg steps, tool errors & latency",
-        "Generates SCORECARD.md & results.json automatically",
-        "59/59 Vitest unit & integration tests passing",
+        "Deducts STT (0.1% option sell), NSE Txn, SEBI, Stamp Duty, 18% GST",
+        "Requires OOS Sharpe >= 1.5 (or Sortino >= 2.0) & PF >= 1.35",
+        "Requires Max Drawdown <= 15% & DSR p-value <= 0.05",
+      ],
+    },
+    {
+      icon: ShieldAlert,
+      title: "Stage D: Deterministic Risk Firewall",
+      badge: "config/limits.yaml",
+      description:
+        "Hard-coded in non-LLM Python code. AI agents cannot bypass drawdown limits, margin buffers, lot caps, or price collars.",
+      capabilities: [
+        "-2% daily loss circuit breaker -> auto-flatten all positions",
+        "SEBI peak margin 1.15x buffer + 20% minimum free cash",
+        "5% fat-finger LTP collar + |Delta| <= 0.15 dynamic hedge cap",
+      ],
+    },
+    {
+      icon: Bot,
+      title: "Multi-Agent Debate & Journal",
+      badge: "harness/orchestrator.py",
+      description:
+        "Adversarial Bull vs. Bear vs. Risk Manager debate evaluates IV vs. RV and VIX regimes, logging post-trade lessons to harness/learnings.md.",
+      capabilities: [
+        "Long-Term Research Swarm for macro & fundamental conviction",
+        "Medium-Frequency Supervisor for VIX & Iron Fly / Condor selection",
+        "Persistent learnings.md post-trade memory",
+      ],
+    },
+    {
+      icon: Zap,
+      title: "Decoupled Execution & Slicing",
+      badge: "execution/",
+      description:
+        "LLMs never sit on the execution hot path. Alpha signals route through deterministic TWAP/VWAP limit-order slicers and unified broker adapters.",
+      capabilities: [
+        "broker_adapter.py: Paper, Zerodha Kite, Dhan, Upstox interface",
+        "order_slicer.py: TWAP child limit-order slicing",
+        "Strict separation between research and order routing",
       ],
     },
   ];
@@ -104,13 +97,13 @@ const ProductPage: React.FC = () => {
           variant="outline"
           className="mb-4 text-xs font-medium text-primary border-primary/30 bg-primary/5"
         >
-          ManasCode Harness Architecture
+          4-Stage Quantitative Gate
         </Badge>
         <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground mb-4">
-          Everything inside ManasCode
+          Architecture of AlgoXAI Quant Harness
         </h1>
         <p className="text-lg text-muted-foreground leading-relaxed">
-          A provider-agnostic, Hinglish-first coding harness built to run reliably on Sarvam AI, local Ollama models, and OpenAI-compatible endpoints.
+          Institutional quantitative validation + Indian NSE/BSE derivatives microstructure under a unified SKILL.md contract.
         </p>
       </div>
 
@@ -127,7 +120,7 @@ const ProductPage: React.FC = () => {
                   <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className="text-xs font-mono">
                     {mod.badge}
                   </Badge>
                 </div>
@@ -157,7 +150,7 @@ const ProductPage: React.FC = () => {
       <div className="text-center">
         <Button asChild size="lg">
           <Link to="/how-it-works">
-            See how the agent loop works <ArrowRight />
+            View Multi-Horizon Architecture <ArrowRight />
           </Link>
         </Button>
       </div>
