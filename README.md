@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./gemini-svg.svg" alt="ManasCode logo" width="110" />
+<img src="./public/algoxai-logo.svg" alt="ManasCode logo" width="80" />
 
 # ManasCode (Indic Coding Harness)
 
